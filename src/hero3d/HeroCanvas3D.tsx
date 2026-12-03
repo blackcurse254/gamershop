@@ -148,8 +148,8 @@ export function HeroCanvas3D({
     container.appendChild(canvasEl);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x030611);
-    scene.fog = new THREE.FogExp2(0x030611, 0.014);
+    scene.background = new THREE.Color(0x11151b);
+    scene.fog = new THREE.FogExp2(0x11151b, 0.014);
 
     const getTargetFraming = (
       mode: HeroFocusMode,
