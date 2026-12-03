@@ -2,6 +2,8 @@ import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   filterCatalogSuggestions,
+  formatJalaliDate,
+  formatPersianNumber,
   HeroFocusMode,
   NAV_LINKS,
 } from '../hero3d/sceneConfig';
@@ -18,6 +20,7 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredItems = filterCatalogSuggestions(searchQuery);
+  const jalaliToday = formatJalaliDate(new Date());
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -45,7 +48,7 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
               onSelectFocus('overview');
               setActivePanel('none');
             }}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 font-display text-lg font-bold tracking-[0.14em] text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 font-display text-lg font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
           >
             <svg
               width="24"
@@ -67,18 +70,18 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
                 fill="#a78bfa"
               />
             </svg>
-            <span>AXION</span>
+            <span>آکسیون</span>
           </a>
 
           {/* Zone 2: Primary Navigation Links */}
           <nav
-            aria-label="Primary navigation"
+            aria-label="منوی اصلی"
             className="hidden md:flex items-center gap-7"
           >
             {NAV_LINKS.map((link) => {
               const isHighlighted =
-                (link.label === 'Games' && activeFocus === 'games') ||
-                (link.label === 'Gift Cards' && activeFocus === 'giftcards');
+                (link.label === 'بازی‌ها' && activeFocus === 'games') ||
+                (link.label === 'گیفت کارت' && activeFocus === 'giftcards');
 
               return (
                 <a
@@ -113,9 +116,9 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
             <button
               type="button"
               onClick={() => togglePanel('search')}
-              aria-label="Search catalog"
+              aria-label="جستجو در فروشگاه"
               aria-expanded={activePanel === 'search'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 transition-colors duration-150 hover:bg-white/[0.06] hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 transition-colors duration-150 hover:bg-white/[0.06] hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400 cursor-pointer"
             >
               <Search className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -123,9 +126,9 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
             <button
               type="button"
               onClick={() => togglePanel('account')}
-              aria-label="Account menu"
+              aria-label="حساب کاربری"
               aria-expanded={activePanel === 'account'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 transition-colors duration-150 hover:bg-white/[0.06] hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 transition-colors duration-150 hover:bg-white/[0.06] hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400 cursor-pointer"
             >
               <User className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -133,20 +136,20 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
             <button
               type="button"
               onClick={() => togglePanel('cart')}
-              aria-label="Shopping cart (0 items)"
+              aria-label={`سبد خرید (${formatPersianNumber(0)} کالا)`}
               aria-expanded={activePanel === 'cart'}
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 transition-colors duration-150 hover:bg-white/[0.06] hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400"
+              className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 transition-colors duration-150 hover:bg-white/[0.06] hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400 cursor-pointer"
             >
               <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-              <span className="sr-only">0 items</span>
+              <span className="sr-only">{formatPersianNumber(0)} کالا</span>
             </button>
 
             <button
               type="button"
               onClick={() => togglePanel('mobile-nav')}
-              aria-label="Toggle navigation menu"
+              aria-label="باز کردن منوی ناوبری"
               aria-expanded={activePanel === 'mobile-nav'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400 md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400 md:hidden cursor-pointer"
             >
               {activePanel === 'mobile-nav' ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -163,14 +166,14 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Search digital catalog"
+          aria-label="جستجوی محصولات دیجیتال"
           className="fixed inset-x-0 top-16 z-50 border-b border-white/10 bg-[#070b18]/98 px-5 py-6 sm:px-8"
         >
           <div className="mx-auto max-w-3xl">
             <div className="flex items-center gap-3 border-b border-white/15 pb-3">
               <Search className="h-5 w-5 shrink-0 text-cyan-400" aria-hidden="true" />
               <label htmlFor="hero-search-input" className="sr-only">
-                Search games, gift cards, and expansions
+                جستجوی بازی، گیفت کارت، ارز بازی و اشتراک‌ها
               </label>
               <input
                 id="hero-search-input"
@@ -178,14 +181,14 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search games, gift cards, or expansions..."
+                placeholder="جستجوی بازی، گیفت کارت، اشتراک یا کد دیجیتال..."
                 className="w-full bg-transparent text-base text-white placeholder:text-slate-400 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setActivePanel('none')}
-                aria-label="Close search"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                aria-label="بستن جستجو"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-400 hover:bg-white/[0.06] hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -198,26 +201,30 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
                     <button
                       type="button"
                       onClick={() => {
-                        onSelectFocus(item.category === 'Gift Card' ? 'giftcards' : 'games');
+                        onSelectFocus(
+                          item.category === 'گیفت کارت' || item.category === 'کد دیجیتال'
+                            ? 'giftcards'
+                            : 'games',
+                        );
                         setActivePanel('none');
                       }}
-                      className="flex w-full items-center justify-between gap-4 py-3 text-left transition-colors hover:bg-white/[0.03] px-2 rounded-md"
+                      className="flex w-full items-center justify-between gap-4 rounded-md px-2 py-3 text-right transition-colors hover:bg-white/[0.03] cursor-pointer"
                     >
                       <div>
                         <p className="text-sm font-medium text-white">{item.title}</p>
-                        <p className="text-xs text-slate-400">
+                        <p className="mt-0.5 text-xs text-slate-400">
                           {item.category} · {item.platform}
                         </p>
                       </div>
-                      <span className="text-sm font-semibold tabular-nums text-cyan-300">
-                        {item.price}
+                      <span className="shrink-0 text-xs font-medium text-cyan-300">
+                        {item.pricingUnit}
                       </span>
                     </button>
                   </li>
                 ))
               ) : (
                 <li className="py-4 text-sm text-slate-400">
-                  No matching digital titles found for &ldquo;{searchQuery}&rdquo;.
+                  محصولی با عبارت «{searchQuery}» یافت نشد.
                 </li>
               )}
             </ul>
@@ -225,74 +232,81 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
         </div>
       )}
 
-      {/* Account Preview Popover */}
+      {/* Account Preview Popover (RTL end-aligned on left) */}
       {activePanel === 'account' && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Account preview"
-          className="fixed right-5 top-20 z-50 w-[min(340px,calc(100vw-2.5rem))] rounded-xl border border-white/15 bg-[#090e1f] p-5 shadow-2xl sm:right-8"
+          aria-label="پیش‌نمایش حساب کاربری"
+          className="fixed left-5 top-20 z-50 w-[min(350px,calc(100vw-2.5rem))] rounded-xl border border-white/15 bg-[#090e1f] p-5 text-right shadow-2xl sm:left-8"
         >
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="font-display text-base font-semibold text-white">
-                Guest Session
+                حساب مهمان
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
-                Sign-in and key library management arrive in the store catalog phase.
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
+                ورود با شماره موبایل و مدیریت کدهای خریداری‌شده در فاز بعدی فروشگاه اضافه می‌شود.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setActivePanel('none')}
-              aria-label="Close account panel"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-white/[0.06] hover:text-white"
+              aria-label="بستن پنل حساب کاربری"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-white/[0.06] hover:text-white cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="mt-4 border-t border-white/10 pt-3 text-xs text-slate-400">
-            Region: Global · Currency: USD
+          <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-3 text-xs text-slate-400">
+            <span>تاریخ: {jalaliToday}</span>
+            <span aria-hidden="true">·</span>
+            <span>واحد پول: تومان</span>
           </div>
         </div>
       )}
 
-      {/* Cart Preview Popover */}
+      {/* Cart & Gateway-Ready Preview Popover (RTL end-aligned on left) */}
       {activePanel === 'cart' && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Shopping cart preview"
-          className="fixed right-5 top-20 z-50 w-[min(360px,calc(100vw-2.5rem))] rounded-xl border border-white/15 bg-[#090e1f] p-5 shadow-2xl sm:right-8"
+          aria-label="پیش‌نمایش سبد خرید"
+          className="fixed left-5 top-20 z-50 w-[min(370px,calc(100vw-2.5rem))] rounded-xl border border-white/15 bg-[#090e1f] p-5 text-right shadow-2xl sm:left-8"
         >
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="font-display text-base font-semibold text-white">
-                Digital Bag
+                سبد خرید دیجیتال
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
-                Your bag is currently empty. Browse games or gift cards to begin.
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
+                سبد خرید شما در حال حاضر خالی است. برای شروع، بازی‌ها یا گیفت کارت‌ها را بررسی کنید.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setActivePanel('none')}
-              aria-label="Close cart panel"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-white/[0.06] hover:text-white"
+              aria-label="بستن پنل سبد خرید"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-white/[0.06] hover:text-white cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="mt-5 flex gap-3">
+
+          <p className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-slate-400">
+            پرداخت ریالی از طریق درگاه‌های معتبر بانکی شتاب در فاز تکمیلی فروشگاه متصل خواهد شد.
+          </p>
+
+          <div className="mt-4 flex gap-3">
             <button
               type="button"
               onClick={() => {
                 onSelectFocus('games');
                 setActivePanel('none');
               }}
-              className="flex-1 rounded-lg bg-cyan-400 px-4 py-2.5 text-xs font-semibold text-[#050811] transition-colors hover:bg-cyan-300 whitespace-nowrap"
+              className="flex-1 rounded-lg bg-cyan-400 px-4 py-2.5 text-xs font-semibold text-[#050811] transition-colors hover:bg-cyan-300 whitespace-nowrap cursor-pointer"
             >
-              Explore Games
+              مشاهده بازی‌ها
             </button>
             <button
               type="button"
@@ -300,9 +314,9 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
                 onSelectFocus('giftcards');
                 setActivePanel('none');
               }}
-              className="flex-1 rounded-lg border border-white/20 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:border-violet-400/60 whitespace-nowrap"
+              className="flex-1 rounded-lg border border-white/20 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:border-violet-400/60 whitespace-nowrap cursor-pointer"
             >
-              Gift Cards
+              خرید گیفت کارت
             </button>
           </div>
         </div>
@@ -311,7 +325,7 @@ export function Navbar({ activeFocus, onSelectFocus }: NavbarProps) {
       {/* Mobile Navigation Drawer */}
       {activePanel === 'mobile-nav' && (
         <nav
-          aria-label="Mobile navigation"
+          aria-label="منوی موبایل"
           className="fixed inset-x-0 top-16 z-50 border-b border-white/10 bg-[#070b18]/98 px-5 py-4 md:hidden"
         >
           <ul className="flex flex-col gap-1">

@@ -2,24 +2,24 @@ import * as THREE from 'three';
 
 export interface ProceduralTextureBundle {
   gridTexture: THREE.CanvasTexture;
-  giftCardTexture: THREE.CanvasTexture;
   particleTexture: THREE.CanvasTexture;
   shadowTexture: THREE.CanvasTexture;
+  floorFadeTexture: THREE.CanvasTexture;
   dispose: () => void;
 }
 
 export function createProceduralTextures(maxAnisotropy: number): ProceduralTextureBundle {
-  // 1. Cybernetic perspective grid floor texture
+  // 1. Cybernetic perspective grid floor texture (deep obsidian fill + crisp neon grid)
   const gridCanvas = document.createElement('canvas');
   gridCanvas.width = 512;
   gridCanvas.height = 512;
   const gCtx = gridCanvas.getContext('2d')!;
-  gCtx.fillStyle = '#050814';
+  gCtx.fillStyle = '#010308';
   gCtx.fillRect(0, 0, 512, 512);
 
   // Subtle sub-grid lines
-  gCtx.strokeStyle = 'rgba(34, 211, 238, 0.28)';
-  gCtx.lineWidth = 1.5;
+  gCtx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+  gCtx.lineWidth = 1.25;
   for (let i = 0; i <= 512; i += 64) {
     gCtx.beginPath();
     gCtx.moveTo(i, 0);
@@ -32,16 +32,16 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   }
 
   // Primary grid border
-  gCtx.strokeStyle = 'rgba(139, 92, 246, 0.48)';
-  gCtx.lineWidth = 2.5;
+  gCtx.strokeStyle = 'rgba(139, 92, 246, 0.38)';
+  gCtx.lineWidth = 2.0;
   gCtx.strokeRect(1, 1, 510, 510);
 
-  // Glowing node intersections
-  gCtx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+  // Crisp intersection nodes
+  gCtx.fillStyle = 'rgba(56, 189, 248, 0.68)';
   for (let x = 0; x <= 512; x += 256) {
     for (let y = 0; y <= 512; y += 256) {
       gCtx.beginPath();
-      gCtx.arc(x, y, 4.5, 0, Math.PI * 2);
+      gCtx.arc(x, y, 3.8, 0, Math.PI * 2);
       gCtx.fill();
     }
   }
@@ -50,100 +50,10 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   gridTexture.colorSpace = THREE.SRGBColorSpace;
   gridTexture.wrapS = THREE.RepeatWrapping;
   gridTexture.wrapT = THREE.RepeatWrapping;
-  gridTexture.repeat.set(22, 22);
+  gridTexture.repeat.set(11, 11);
   gridTexture.anisotropy = maxAnisotropy;
 
-  // 2. Digital Holo-Gift Card Front Face Texture
-  const cardCanvas = document.createElement('canvas');
-  cardCanvas.width = 1024;
-  cardCanvas.height = 640;
-  const cCtx = cardCanvas.getContext('2d')!;
-
-  const cardGrad = cCtx.createLinearGradient(0, 0, 1024, 640);
-  cardGrad.addColorStop(0, '#090e1f');
-  cardGrad.addColorStop(0.55, '#121936');
-  cardGrad.addColorStop(1, '#1c1238');
-  cCtx.fillStyle = cardGrad;
-  cCtx.fillRect(0, 0, 1024, 640);
-
-  // Diagonal holographic sheen bands
-  const sheenGrad = cCtx.createLinearGradient(160, 0, 860, 640);
-  sheenGrad.addColorStop(0, 'rgba(6, 182, 212, 0.0)');
-  sheenGrad.addColorStop(0.45, 'rgba(6, 182, 212, 0.16)');
-  sheenGrad.addColorStop(0.55, 'rgba(236, 72, 153, 0.14)');
-  sheenGrad.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
-  cCtx.fillStyle = sheenGrad;
-  cCtx.fillRect(0, 0, 1024, 640);
-
-  // Circuit traces
-  cCtx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
-  cCtx.lineWidth = 2.5;
-  cCtx.beginPath();
-  cCtx.moveTo(80, 500);
-  cCtx.lineTo(310, 500);
-  cCtx.lineTo(370, 440);
-  cCtx.lineTo(680, 440);
-  cCtx.stroke();
-
-  cCtx.strokeStyle = 'rgba(167, 139, 250, 0.32)';
-  cCtx.beginPath();
-  cCtx.moveTo(640, 110);
-  cCtx.lineTo(840, 110);
-  cCtx.lineTo(900, 170);
-  cCtx.lineTo(950, 170);
-  cCtx.stroke();
-
-  // Outer geometric frame
-  cCtx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
-  cCtx.lineWidth = 3;
-  cCtx.strokeRect(34, 34, 956, 572);
-
-  // Original AXION geometric diamond emblem (center-right)
-  cCtx.save();
-  cCtx.translate(760, 320);
-  cCtx.strokeStyle = '#22d3ee';
-  cCtx.lineWidth = 5;
-  cCtx.beginPath();
-  cCtx.moveTo(0, -105);
-  cCtx.lineTo(92, 0);
-  cCtx.lineTo(0, 105);
-  cCtx.lineTo(-92, 0);
-  cCtx.closePath();
-  cCtx.stroke();
-
-  cCtx.strokeStyle = '#c084fc';
-  cCtx.lineWidth = 3;
-  cCtx.beginPath();
-  cCtx.moveTo(0, -64);
-  cCtx.lineTo(56, 0);
-  cCtx.lineTo(0, 64);
-  cCtx.lineTo(-56, 0);
-  cCtx.closePath();
-  cCtx.stroke();
-  cCtx.restore();
-
-  // Card text branding (clean original store title)
-  cCtx.fillStyle = '#f8fafc';
-  cCtx.font = 'bold 54px sans-serif';
-  cCtx.fillText('AXION', 86, 136);
-
-  cCtx.fillStyle = '#38bdf8';
-  cCtx.font = '600 24px sans-serif';
-  cCtx.fillText('DIGITAL GIFT VOUCHER', 86, 180);
-
-  cCtx.fillStyle = '#e2e8f0';
-  cCtx.font = 'bold 64px sans-serif';
-  cCtx.fillText('$100', 86, 468);
-
-  cCtx.fillStyle = 'rgba(203, 213, 225, 0.72)';
-  cCtx.font = '500 22px sans-serif';
-  cCtx.fillText('INSTANT KEY DELIVERY · GLOBAL', 86, 548);
-
-  const giftCardTexture = new THREE.CanvasTexture(cardCanvas);
-  giftCardTexture.colorSpace = THREE.SRGBColorSpace;
-  giftCardTexture.anisotropy = maxAnisotropy;
-
-  // 3. Soft radial glow sprite for energy particles
+  // 2. Soft radial glow sprite for energy particles
   const pCanvas = document.createElement('canvas');
   pCanvas.width = 64;
   pCanvas.height = 64;
@@ -159,31 +69,49 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   const particleTexture = new THREE.CanvasTexture(pCanvas);
   particleTexture.colorSpace = THREE.SRGBColorSpace;
 
-  // 4. Soft contact shadow disc texture
+  // 3. Soft contact shadow disc texture
   const sCanvas = document.createElement('canvas');
   sCanvas.width = 128;
   sCanvas.height = 128;
   const sCtx = sCanvas.getContext('2d')!;
   const sGrad = sCtx.createRadialGradient(64, 64, 6, 64, 64, 62);
-  sGrad.addColorStop(0, 'rgba(2, 4, 12, 0.75)');
-  sGrad.addColorStop(0.55, 'rgba(5, 8, 22, 0.32)');
-  sGrad.addColorStop(1, 'rgba(5, 8, 22, 0)');
+  sGrad.addColorStop(0, 'rgba(1, 2, 8, 0.88)');
+  sGrad.addColorStop(0.55, 'rgba(3, 6, 16, 0.44)');
+  sGrad.addColorStop(1, 'rgba(3, 6, 16, 0)');
   sCtx.fillStyle = sGrad;
   sCtx.fillRect(0, 0, 128, 128);
 
   const shadowTexture = new THREE.CanvasTexture(sCanvas);
   shadowTexture.colorSpace = THREE.SRGBColorSpace;
 
+  // 4. Radial vignette alpha map so floor fades seamlessly into deep obsidian void at horizon
+  const fCanvas = document.createElement('canvas');
+  fCanvas.width = 128;
+  fCanvas.height = 128;
+  const fCtx = fCanvas.getContext('2d')!;
+  fCtx.fillStyle = '#000000';
+  fCtx.fillRect(0, 0, 128, 128);
+  const fGrad = fCtx.createRadialGradient(64, 64, 6, 64, 64, 60);
+  fGrad.addColorStop(0, '#ffffff');
+  fGrad.addColorStop(0.45, '#b8b8b8');
+  fGrad.addColorStop(0.75, '#3a3a3a');
+  fGrad.addColorStop(1, '#000000');
+  fCtx.fillStyle = fGrad;
+  fCtx.fillRect(0, 0, 128, 128);
+
+  const floorFadeTexture = new THREE.CanvasTexture(fCanvas);
+  floorFadeTexture.colorSpace = THREE.NoColorSpace;
+
   return {
     gridTexture,
-    giftCardTexture,
     particleTexture,
     shadowTexture,
+    floorFadeTexture,
     dispose: () => {
       gridTexture.dispose();
-      giftCardTexture.dispose();
       particleTexture.dispose();
       shadowTexture.dispose();
+      floorFadeTexture.dispose();
     },
   };
 }
@@ -218,54 +146,81 @@ export interface QuantumVaultParts {
 export function buildQuantumVaultCore(isSoftwareGl: boolean): QuantumVaultParts {
   const group = new THREE.Group();
 
-  // Shared materials with >= 0.25 roughness/metalness contrast
+  // Shared materials with crisp brushed-gunmetal, titanium, and deep jewel-cyan contrast
   const obsidianMat = new THREE.MeshStandardMaterial({
-    color: 0x1b2644,
-    roughness: 0.42,
-    metalness: 0.78,
+    color: 0x111a33,
+    roughness: 0.24,
+    metalness: 0.9,
+    envMapIntensity: 1.5,
   });
-  const titaniumMat = new THREE.MeshPhysicalMaterial({
-    color: 0xb8cae6,
-    roughness: 0.16,
-    metalness: 0.92,
-    clearcoat: 0.65,
-  });
+  const titaniumMat = isSoftwareGl
+    ? new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        roughness: 0.14,
+        metalness: 0.96,
+      })
+    : new THREE.MeshPhysicalMaterial({
+        color: 0xdbeafe,
+        roughness: 0.11,
+        metalness: 0.96,
+        clearcoat: 0.92,
+      });
   const violetMetalMat = new THREE.MeshStandardMaterial({
     color: 0x7c3aed,
-    roughness: 0.24,
-    metalness: 0.75,
+    roughness: 0.16,
+    metalness: 0.82,
     emissive: 0x6d28d9,
-    emissiveIntensity: 0.95,
+    emissiveIntensity: 1.35,
   });
   const cyanEmissiveMat = new THREE.MeshStandardMaterial({
     color: 0x67e8f9,
     emissive: 0x06b6d4,
-    emissiveIntensity: 2.2,
-    roughness: 0.15,
-    metalness: 0.2,
+    emissiveIntensity: 2.5,
+    roughness: 0.12,
+    metalness: 0.25,
   });
-  const crystalMat = new THREE.MeshPhysicalMaterial({
-    color: 0x22d3ee,
-    emissive: 0x0891b2,
-    emissiveIntensity: 1.55,
-    roughness: 0.08,
-    metalness: 0.1,
-    transmission: isSoftwareGl ? 0 : 0.72,
-    transparent: true,
-    opacity: isSoftwareGl ? 0.88 : 0.95,
-    ior: 1.75,
-    thickness: 1.4,
-    clearcoat: 1.0,
-  });
+  const crystalMat = isSoftwareGl
+    ? new THREE.MeshStandardMaterial({
+        color: 0x0684a8,
+        emissive: 0x0369a1,
+        emissiveIntensity: 1.25,
+        roughness: 0.06,
+        metalness: 0.45,
+        transparent: true,
+        opacity: 0.82,
+      })
+    : new THREE.MeshPhysicalMaterial({
+        color: 0x06b6d4,
+        emissive: 0x0369a1,
+        emissiveIntensity: 1.25,
+        roughness: 0.05,
+        metalness: 0.15,
+        transmission: 0.78,
+        transparent: true,
+        opacity: 0.94,
+        ior: 1.85,
+        thickness: 1.5,
+        clearcoat: 1.0,
+      });
 
-  // 1. Central levitating octahedral energy crystal
+  // 1. Central levitating octahedral energy crystal with razor-sharp edge highlights
   const crystalGeo = new THREE.OctahedronGeometry(0.92, 0);
   const innerCrystal = new THREE.Mesh(crystalGeo, crystalMat);
   innerCrystal.castShadow = true;
   group.add(innerCrystal);
 
-  // Inner filament core inside crystal
-  const filamentGeo = new THREE.OctahedronGeometry(0.42, 0);
+  const crystalEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(crystalGeo),
+    new THREE.LineBasicMaterial({
+      color: 0x67e8f9,
+      transparent: true,
+      opacity: 0.95,
+    }),
+  );
+  innerCrystal.add(crystalEdges);
+
+  // Vivid inner plasma core inside crystal
+  const filamentGeo = new THREE.OctahedronGeometry(0.46, 0);
   const filament = new THREE.Mesh(filamentGeo, cyanEmissiveMat);
   innerCrystal.add(filament);
 
@@ -294,10 +249,10 @@ export function buildQuantumVaultCore(isSoftwareGl: boolean): QuantumVaultParts 
   hexShape.holes.push(holePath);
 
   const housingGeo = new THREE.ExtrudeGeometry(hexShape, {
-    depth: 0.28,
+    depth: 0.3,
     bevelEnabled: true,
-    bevelThickness: 0.06,
-    bevelSize: 0.05,
+    bevelThickness: 0.065,
+    bevelSize: 0.055,
     bevelSegments: 2,
   });
   housingGeo.center();
@@ -306,6 +261,11 @@ export function buildQuantumVaultCore(isSoftwareGl: boolean): QuantumVaultParts 
   outerRing.receiveShadow = true;
   group.add(outerRing);
 
+  // Recessed glowing inner energy collar inside octagonal frame
+  const collarGeo = new THREE.TorusGeometry(1.52, 0.024, 10, 48);
+  const collarRing = new THREE.Mesh(collarGeo, cyanEmissiveMat);
+  outerRing.add(collarRing);
+
   // 3. Gimbal titanium ring
   const gimbalGeo = new THREE.TorusGeometry(1.42, 0.055, 16, 64);
   const innerRing = new THREE.Mesh(gimbalGeo, titaniumMat);
@@ -313,7 +273,7 @@ export function buildQuantumVaultCore(isSoftwareGl: boolean): QuantumVaultParts 
   group.add(innerRing);
 
   // 4. Anodized violet orbital ring
-  const orbitGeo = new THREE.TorusGeometry(2.16, 0.036, 12, 72);
+  const orbitGeo = new THREE.TorusGeometry(2.16, 0.038, 12, 72);
   const orbitRing = new THREE.Mesh(orbitGeo, violetMetalMat);
   orbitRing.rotation.x = -Math.PI / 2.6;
   orbitRing.rotation.y = Math.PI / 6;
@@ -623,65 +583,103 @@ export interface EnvironmentObjects {
 
 export function buildAtmosphericEnvironment(
   textures: ProceduralTextureBundle,
+  maxParticleCount = 140,
 ): EnvironmentObjects {
   const floorGroup = new THREE.Group();
 
-  // Base obsidian deck
+  // Base obsidian deck with zero diffuse/Fresnel gray wash so lower background stays deep midnight black
   const baseFloor = new THREE.Mesh(
-    new THREE.PlaneGeometry(90, 90),
+    new THREE.PlaneGeometry(42, 42),
     new THREE.MeshStandardMaterial({
-      color: 0x050814,
-      roughness: 0.38,
-      metalness: 0.72,
+      color: 0x000000,
+      roughness: 1.0,
+      metalness: 0.0,
+      envMapIntensity: 0.0,
+      alphaMap: textures.floorFadeTexture,
+      transparent: true,
     }),
   );
   baseFloor.rotation.x = -Math.PI / 2;
-  baseFloor.position.y = -2.25;
+  baseFloor.position.set(-1.6, -2.25, -2.5);
   baseFloor.receiveShadow = true;
   floorGroup.add(baseFloor);
 
-  // Offset grid layer (>= 0.02 on Y + polygonOffset)
+  // Offset perspective grid layer fading gently away from the 3D cluster
   const gridFloor = new THREE.Mesh(
-    new THREE.PlaneGeometry(90, 90),
+    new THREE.PlaneGeometry(42, 42),
     new THREE.MeshStandardMaterial({
-      color: 0xffffff,
+      color: 0x010308,
       map: textures.gridTexture,
-      roughness: 0.45,
-      metalness: 0.5,
+      emissive: 0x38bdf8,
+      emissiveMap: textures.gridTexture,
+      emissiveIntensity: 0.48,
+      roughness: 1.0,
+      metalness: 0.0,
+      envMapIntensity: 0.0,
+      alphaMap: textures.floorFadeTexture,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.68,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
     }),
   );
   gridFloor.rotation.x = -Math.PI / 2;
-  gridFloor.position.y = -2.22;
+  gridFloor.position.set(-1.6, -2.22, -2.5);
   floorGroup.add(gridFloor);
 
-  // Grounding contact shadow directly under the central hero cluster
+  // Grounding AO shadow disc + subdued holographic deck rings under the hero cluster
   const contactShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(3.8, 32),
+    new THREE.CircleGeometry(4.4, 32),
     new THREE.MeshBasicMaterial({
       map: textures.shadowTexture,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.94,
       depthWrite: false,
     }),
   );
   contactShadow.rotation.x = -Math.PI / 2;
-  contactShadow.position.set(2.2, -2.2, -0.5);
+  contactShadow.position.set(-2.45, -2.2, -0.8);
   floorGroup.add(contactShadow);
 
-  // Distant monolithic architectural structures along the horizon arc (InstancedMesh)
+  const deckRingInner = new THREE.Mesh(
+    new THREE.RingGeometry(2.25, 2.295, 64),
+    new THREE.MeshBasicMaterial({
+      color: 0x22d3ee,
+      transparent: true,
+      opacity: 0.24,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+  );
+  deckRingInner.rotation.x = -Math.PI / 2;
+  deckRingInner.position.set(-2.45, -2.19, -0.8);
+  floorGroup.add(deckRingInner);
+
+  const deckRingOuter = new THREE.Mesh(
+    new THREE.RingGeometry(3.35, 3.385, 64),
+    new THREE.MeshBasicMaterial({
+      color: 0x8b5cf6,
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+  );
+  deckRingOuter.rotation.x = -Math.PI / 2;
+  deckRingOuter.position.set(-2.45, -2.19, -0.8);
+  floorGroup.add(deckRingOuter);
+
+  // Distant monolithic architectural structures kept deep indigo-obsidian for strong foreground separation
   const monolithCount = 24;
   const monolithGeo = new THREE.BoxGeometry(1.1, 1, 1.1);
   const monolithMat = new THREE.MeshStandardMaterial({
-    color: 0x172244,
-    roughness: 0.42,
-    metalness: 0.75,
-    emissive: 0x1e1b4b,
-    emissiveIntensity: 0.35,
+    color: 0x090f24,
+    roughness: 0.62,
+    metalness: 0.5,
+    envMapIntensity: 0.2,
+    emissive: 0x100c2b,
+    emissiveIntensity: 0.2,
   });
   const monoliths = new THREE.InstancedMesh(monolithGeo, monolithMat, monolithCount);
   const dummy = new THREE.Object3D();
@@ -690,19 +688,19 @@ export function buildAtmosphericEnvironment(
   for (let i = 0; i < monolithCount; i++) {
     const t = i / (monolithCount - 1);
     const angle = -Math.PI * 0.85 + t * Math.PI * 0.7;
-    const radius = 19 + (i % 3) * 4.5;
-    const height = 4.5 + ((i * 7) % 9) * 1.15;
+    const radius = 21.5 + (i % 3) * 4.5;
+    const height = 4.2 + ((i * 7) % 9) * 1.05;
     dummy.position.set(
-      Math.cos(angle) * radius + 1.5,
+      Math.cos(angle) * radius - 1.8,
       -2.25 + height / 2,
-      Math.sin(angle) * radius - 4,
+      Math.sin(angle) * radius - 4.5,
     );
     dummy.rotation.set(0, -angle, 0);
-    dummy.scale.set(0.85 + (i % 4) * 0.22, height, 0.85 + (i % 3) * 0.25);
+    dummy.scale.set(0.85 + (i % 4) * 0.2, height, 0.85 + (i % 3) * 0.22);
     dummy.updateMatrix();
     monoliths.setMatrixAt(i, dummy.matrix);
 
-    tintColor.setHex(i % 2 === 0 ? 0x0e1a36 : 0x171132);
+    tintColor.setHex(i % 2 === 0 ? 0x081024 : 0x0e0a24);
     monoliths.setColorAt(i, tintColor);
   }
   monoliths.instanceMatrix.needsUpdate = true;
@@ -710,8 +708,8 @@ export function buildAtmosphericEnvironment(
   monoliths.computeBoundingSphere();
 
   // Floating geometric micro-shards (InstancedMesh)
-  const shardCount = 42;
-  const shardGeo = new THREE.TetrahedronGeometry(0.15, 0);
+  const shardCount = 36;
+  const shardGeo = new THREE.TetrahedronGeometry(0.14, 0);
   const shardMat = new THREE.MeshStandardMaterial({
     color: 0x38bdf8,
     roughness: 0.25,
@@ -723,11 +721,11 @@ export function buildAtmosphericEnvironment(
   const shardBaseData: EnvironmentObjects['shardBaseData'] = [];
   for (let i = 0; i < shardCount; i++) {
     const theta = (i / shardCount) * Math.PI * 2;
-    const r = 3.2 + (i % 7) * 1.15;
-    const x = 1.6 + Math.cos(theta) * r;
+    const r = 3.8 + (i % 7) * 1.15;
+    const x = -2.1 + Math.cos(theta) * r;
     const y = -1.1 + ((i * 13) % 10) * 0.42;
-    const z = -2.5 + Math.sin(theta) * r * 0.75;
-    const scale = 0.65 + (i % 5) * 0.22;
+    const z = -4.2 - Math.abs(Math.sin(theta)) * r * 0.65;
+    const scale = 0.58 + (i % 5) * 0.18;
     shardBaseData.push({
       x,
       y,
@@ -751,7 +749,7 @@ export function buildAtmosphericEnvironment(
   if (shards.instanceColor) shards.instanceColor.needsUpdate = true;
 
   // Ambient glowing energy particles (THREE.Points)
-  const particleCount = 180;
+  const particleCount = Math.max(16, maxParticleCount);
   const positions = new Float32Array(particleCount * 3);
   const colors = new Float32Array(particleCount * 3);
   const cCyan = new THREE.Color(0x22d3ee);
@@ -759,9 +757,9 @@ export function buildAtmosphericEnvironment(
   const cMagenta = new THREE.Color(0xf472b6);
 
   for (let i = 0; i < particleCount; i++) {
-    const px = ((i * 73) % 100) / 100 * 18 - 7.5;
-    const py = ((i * 41) % 100) / 100 * 8 - 2.0;
-    const pz = ((i * 29) % 100) / 100 * 14 - 9.5;
+    const px = (((i * 73) % 100) / 100) * 18 - 10.8;
+    const py = (((i * 41) % 100) / 100) * 8 - 2.0;
+    const pz = (((i * 29) % 100) / 100) * 14 - 9.5;
     positions[i * 3] = px;
     positions[i * 3 + 1] = py;
     positions[i * 3 + 2] = pz;

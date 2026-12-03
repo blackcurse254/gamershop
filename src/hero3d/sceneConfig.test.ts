@@ -1,11 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  BRAND_PLAQUE_SPECS,
   clamp,
   computeParallaxOffset,
   dampValue,
   filterCatalogSuggestions,
+  formatJalaliDate,
+  formatPersianNumber,
+  formatToman,
+  getDeviceTier,
+  getParticleCountForTier,
+  getVisibleBrandsForTier,
   HERO_CAMERA_POSES,
+  NAV_LINKS,
   shouldUseLightweightHero,
 } from './sceneConfig';
 
@@ -40,10 +48,9 @@ test('computeParallaxOffset normalizes and inverts Y cleanly', () => {
   assert.deepEqual(zeroViewport, { x: 0, y: 0 });
 });
 
-test('shouldUseLightweightHero respects mobile, reduced-motion, and WebGL support', () => {
+test('shouldUseLightweightHero respects reduced-motion and WebGL support', () => {
   assert.equal(
     shouldUseLightweightHero({
-      isMobileViewport: false,
       prefersReducedMotion: false,
       webglSupported: true,
     }),
@@ -51,15 +58,6 @@ test('shouldUseLightweightHero respects mobile, reduced-motion, and WebGL suppor
   );
   assert.equal(
     shouldUseLightweightHero({
-      isMobileViewport: true,
-      prefersReducedMotion: false,
-      webglSupported: true,
-    }),
-    'fallback',
-  );
-  assert.equal(
-    shouldUseLightweightHero({
-      isMobileViewport: false,
       prefersReducedMotion: true,
       webglSupported: true,
     }),
@@ -67,7 +65,6 @@ test('shouldUseLightweightHero respects mobile, reduced-motion, and WebGL suppor
   );
   assert.equal(
     shouldUseLightweightHero({
-      isMobileViewport: false,
       prefersReducedMotion: false,
       webglSupported: false,
     }),
@@ -75,22 +72,83 @@ test('shouldUseLightweightHero respects mobile, reduced-motion, and WebGL suppor
   );
 });
 
-test('HERO_CAMERA_POSES frames 3D cluster clear of left-aligned copy', () => {
+test('getDeviceTier, getVisibleBrandsForTier, and getParticleCountForTier scale responsibly across devices', () => {
+  assert.equal(getDeviceTier(390), 'mobile');
+  assert.equal(getDeviceTier(767), 'mobile');
+  assert.equal(getDeviceTier(768), 'tablet');
+  assert.equal(getDeviceTier(1023), 'tablet');
+  assert.equal(getDeviceTier(1024), 'desktop');
+  assert.equal(getDeviceTier(1440), 'desktop');
+
+  const desktopBrands = getVisibleBrandsForTier('desktop');
+  const tabletBrands = getVisibleBrandsForTier('tablet');
+  const mobileBrands = getVisibleBrandsForTier('mobile');
+
+  assert.equal(desktopBrands.length, 7);
+  assert.equal(tabletBrands.length, 4);
+  assert.equal(mobileBrands.length, 3);
+
+  assert.ok(getParticleCountForTier('desktop') > getParticleCountForTier('tablet'));
+  assert.ok(getParticleCountForTier('tablet') > getParticleCountForTier('mobile'));
+});
+
+test('BRAND_PLAQUE_SPECS include all 7 platforms across 3 depth layers on the left side for RTL', () => {
+  const ids = BRAND_PLAQUE_SPECS.map((b) => b.id);
+  assert.deepEqual(ids, [
+    'steam',
+    'playstation',
+    'xbox',
+    'apple',
+    'google-play',
+    'nintendo',
+    'epic',
+  ]);
+
+  const layers = new Set(BRAND_PLAQUE_SPECS.map((b) => b.depthLayer));
+  assert.deepEqual(layers, new Set(['foreground', 'midground', 'background']));
+
+  for (const spec of BRAND_PLAQUE_SPECS) {
+    assert.ok(spec.position[0] < 0, `${spec.id} should sit on the left side (x < 0) in RTL`);
+  }
+});
+
+test('HERO_CAMERA_POSES frames 3D cluster on the left side for RTL layout', () => {
   for (const mode of ['overview', 'games', 'giftcards'] as const) {
     const pose = HERO_CAMERA_POSES[mode];
-    assert.ok(pose.lookAtX < 0, `${mode} lookAtX should keep cluster right-biased`);
+    assert.ok(pose.lookAtX > 0, `${mode} lookAtX should keep 3D cluster left-balanced in RTL`);
     assert.ok(pose.z > 6, `${mode} camera z should keep healthy FOV distance`);
   }
 });
 
-test('filterCatalogSuggestions filters by title, category, or platform', () => {
+test('Iranian localization helpers format Persian numbers, Toman currency, and Jalali dates', () => {
+  assert.equal(formatPersianNumber(123), '۱۲۳');
+  const price = formatToman(3400000);
+  assert.ok(price.includes('تومان'));
+  assert.ok(price.includes('۳'));
+
+  const jalali = formatJalaliDate(new Date('2026-03-21T12:00:00Z'));
+  assert.ok(jalali.includes('۱۴۰۵'));
+});
+
+test('NAV_LINKS use familiar Persian categories', () => {
+  const labels = NAV_LINKS.map((l) => l.label);
+  assert.deepEqual(labels, [
+    'بازی‌ها',
+    'گیفت کارت',
+    'ارز و آیتم بازی',
+    'اشتراک‌ها',
+    'کد دیجیتال',
+  ]);
+});
+
+test('filterCatalogSuggestions filters Persian titles and categories', () => {
   const all = filterCatalogSuggestions('');
   assert.ok(all.length >= 4);
 
-  const cards = filterCatalogSuggestions('Gift Card');
+  const cards = filterCatalogSuggestions('گیفت کارت');
   assert.ok(cards.length >= 1);
-  assert.ok(cards.every((item) => item.category === 'Gift Card'));
+  assert.ok(cards.every((item) => item.category === 'گیفت کارت'));
 
-  const none = filterCatalogSuggestions('nonexistent-xyz-game');
+  const none = filterCatalogSuggestions('محصول-ناموجود-تست');
   assert.equal(none.length, 0);
 });

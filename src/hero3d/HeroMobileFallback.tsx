@@ -13,12 +13,12 @@ export function HeroMobileFallback({ focusMode, reason }: HeroMobileFallbackProp
       aria-hidden="true"
       className="absolute inset-0 overflow-hidden bg-[#05070e]"
     >
-      {/* Layered atmospheric radial depth */}
+      {/* Layered atmospheric radial depth (balanced left for RTL) */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 75% 55% at 75% 28%, rgba(6, 182, 212, 0.20) 0%, rgba(139, 92, 246, 0.12) 42%, rgba(5, 7, 14, 0) 78%), radial-gradient(ellipse 65% 50% at 20% 80%, rgba(139, 92, 246, 0.16) 0%, rgba(236, 72, 153, 0.08) 45%, rgba(5, 7, 14, 0) 75%)',
+            'radial-gradient(ellipse 75% 55% at 25% 28%, rgba(6, 182, 212, 0.20) 0%, rgba(139, 92, 246, 0.12) 42%, rgba(5, 7, 14, 0) 78%), radial-gradient(ellipse 65% 50% at 80% 80%, rgba(139, 92, 246, 0.16) 0%, rgba(236, 72, 153, 0.08) 45%, rgba(5, 7, 14, 0) 75%)',
         }}
       />
 
@@ -29,13 +29,13 @@ export function HeroMobileFallback({ focusMode, reason }: HeroMobileFallbackProp
         preserveAspectRatio="none"
       >
         <defs>
-          <linearGradient id="gridFade" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="gridFadeRtl" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#05070e" stopOpacity="1" />
             <stop offset="35%" stopColor="#22d3ee" stopOpacity="0.45" />
             <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.15" />
           </linearGradient>
         </defs>
-        <g stroke="url(#gridFade)" strokeWidth="1" fill="none">
+        <g stroke="url(#gridFadeRtl)" strokeWidth="1" fill="none">
           <line x1="0" y1="80" x2="800" y2="80" />
           <line x1="0" y1="130" x2="800" y2="130" />
           <line x1="0" y1="190" x2="800" y2="190" />
@@ -48,21 +48,21 @@ export function HeroMobileFallback({ focusMode, reason }: HeroMobileFallbackProp
         </g>
       </svg>
 
-      {/* Crisp geometric 3D-inspired isometric emblem positioned cleanly away from copy */}
+      {/* Crisp geometric 3D-inspired isometric emblem positioned on the left for RTL */}
       <svg
-        className={`absolute right-[-18%] top-[10%] h-[340px] w-[340px] md:right-[4%] md:top-[16%] md:h-[480px] md:w-[480px] transition-opacity duration-300 ${
+        className={`absolute left-[-18%] top-[10%] h-[340px] w-[340px] md:left-[4%] md:top-[16%] md:h-[480px] md:w-[480px] transition-opacity duration-300 ${
           focusMode === 'giftcards' ? 'opacity-85' : 'opacity-95'
         }`}
         viewBox="0 0 400 400"
         fill="none"
       >
         <defs>
-          <linearGradient id="hexOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id="hexOuterRtl" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.85" />
             <stop offset="55%" stopColor="#8b5cf6" stopOpacity="0.7" />
             <stop offset="100%" stopColor="#ec4899" stopOpacity="0.55" />
           </linearGradient>
-          <linearGradient id="cardSlab" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id="cardSlabRtl" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#121a35" />
             <stop offset="100%" stopColor="#090d1c" />
           </linearGradient>
@@ -74,8 +74,8 @@ export function HeroMobileFallback({ focusMode, reason }: HeroMobileFallbackProp
           cy="190"
           rx="145"
           ry="58"
-          transform="rotate(-24 200 190)"
-          stroke="url(#hexOuter)"
+          transform="rotate(24 200 190)"
+          stroke="url(#hexOuterRtl)"
           strokeWidth="1.5"
           strokeOpacity="0.7"
         />
@@ -95,7 +95,7 @@ export function HeroMobileFallback({ focusMode, reason }: HeroMobileFallbackProp
           points="200,82 276,114 308,190 276,266 200,298 124,266 92,190 124,114"
           fill="#0b1124"
           fillOpacity="0.75"
-          stroke="url(#hexOuter)"
+          stroke="url(#hexOuterRtl)"
           strokeWidth="2.5"
         />
 
@@ -111,41 +111,41 @@ export function HeroMobileFallback({ focusMode, reason }: HeroMobileFallbackProp
         <line x1="152" y1="190" x2="248" y2="190" stroke="#a5f3fc" strokeWidth="1" strokeOpacity="0.6" />
 
         {/* Stylized digital card motif */}
-        <g transform="translate(208, 224) rotate(-8)">
+        <g transform="translate(62, 224) rotate(8)">
           <rect
             x="0"
             y="0"
             width="132"
             height="82"
             rx="10"
-            fill="url(#cardSlab)"
+            fill="url(#cardSlabRtl)"
             stroke="#8b5cf6"
             strokeWidth="1.75"
           />
-          <rect x="16" y="24" width="22" height="16" rx="3" fill="#67e8f9" fillOpacity="0.7" />
-          <line x1="16" y1="62" x2="88" y2="62" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.65" />
+          <rect x="94" y="24" width="22" height="16" rx="3" fill="#67e8f9" fillOpacity="0.7" />
+          <line x1="44" y1="62" x2="116" y2="62" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.65" />
         </g>
 
         {/* Geometric digital cube accents */}
         <rect
-          x="64"
+          x="306"
           y="92"
           width="26"
           height="26"
           rx="4"
-          transform="rotate(18 77 105)"
+          transform="rotate(-18 319 105)"
           stroke="#22d3ee"
           strokeWidth="1.5"
           fill="#082f49"
           fillOpacity="0.45"
         />
         <rect
-          x="306"
+          x="74"
           y="78"
           width="20"
           height="20"
           rx="3"
-          transform="rotate(-15 316 88)"
+          transform="rotate(15 84 88)"
           stroke="#ec4899"
           strokeWidth="1.5"
           fill="#4a044e"
