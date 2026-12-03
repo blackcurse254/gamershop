@@ -177,14 +177,14 @@ function drawBrandGlyph(
       xCtx.closePath();
       xCtx.fill();
 
-      // Paint subtle dark-emerald recessed seam behind cutout so the X reads sharply
+      // Paint crisp dark-emerald recessed seam behind cutout so the 4 Xbox quadrants separate sharply
       ctx.save();
       ctx.beginPath();
       ctx.arc(0, 0, 139, 0, Math.PI * 2);
-      ctx.fillStyle = '#06201b';
+      ctx.fillStyle = '#041814';
       ctx.fill();
-      ctx.strokeStyle = `${accent}88`;
-      ctx.lineWidth = 6;
+      ctx.strokeStyle = `${accent}aa`;
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
       ctx.moveTo(-108, -90);
       ctx.quadraticCurveTo(0, -18, 96, 106);
@@ -415,12 +415,17 @@ export function createBrandBadgeTexture(
   ctx.fillStyle = glassSheen;
   ctx.fillRect(0, 0, 512, 512);
 
+  // Recessed dark bezel gasket margin for crisp ambient occlusion depth
+  ctx.strokeStyle = 'rgba(2, 6, 18, 0.85)';
+  ctx.lineWidth = 18;
+  ctx.strokeRect(9, 9, 494, 494);
+
   // Inner technical hairline frame + corner reticle brackets
-  ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
+  ctx.lineWidth = 2.5;
   ctx.strokeRect(22, 22, 468, 468);
 
-  ctx.strokeStyle = `${accent}cc`;
+  ctx.strokeStyle = `${accent}dd`;
   ctx.lineWidth = 4;
   const tick = 26;
   const pad = 22;
@@ -444,10 +449,10 @@ export function createBrandBadgeTexture(
   ctx.lineTo(pad, max - tick);
   ctx.stroke();
 
-  // Subtle etched glow behind crisp brand glyph
+  // Crisp etched glow behind brand glyph (tight blur preserves sharp vector edges)
   ctx.save();
-  ctx.shadowColor = `${accent}99`;
-  ctx.shadowBlur = 18;
+  ctx.shadowColor = `${accent}88`;
+  ctx.shadowBlur = 10;
   drawBrandGlyph(ctx, spec.id, spec.accentHex);
   ctx.restore();
 
@@ -535,7 +540,7 @@ export function buildBrandPlaque(
 
   // 2. Luminous etched-glass face tile with emissiveMap for razor-sharp, self-lit glyph clarity
   const texture = createBrandBadgeTexture(spec, maxAnisotropy);
-  const baseFaceEmissive = isBackground ? 0.42 : spec.depthLayer === 'midground' ? 0.54 : 0.66;
+  const baseFaceEmissive = isBackground ? 0.46 : spec.depthLayer === 'midground' ? 0.58 : 0.7;
   const faceMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: texture,

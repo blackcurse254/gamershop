@@ -2,6 +2,10 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { BrandPlaqueInstance, buildBrandPlaque } from './brandMarks';
 import {
   buildAtmosphericEnvironment,
@@ -197,11 +201,11 @@ export function HeroCanvas3D({
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // High-contrast cinematic lighting rig: deep obsidian lows + focused cyan/violet rim highlights
-    const hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x090f24, 0.78);
+    // High-contrast cinematic lighting rig: deep obsidian lows + balanced cyan/violet illumination
+    const hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x0b122b, 0.88);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.85);
+    const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.95);
     keyLight.position.set(4.5, 8.0, 7.5);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -217,28 +221,48 @@ export function HeroCanvas3D({
     }
     scene.add(keyLight);
 
-    const cyanRimLight = new THREE.PointLight(0x22d3ee, 78, 20, 1.4);
-    cyanRimLight.position.set(-4.8, 3.0, 2.5);
+    const cyanRimLight = new THREE.PointLight(0x22d3ee, 82, 20, 1.38);
+    cyanRimLight.position.set(-4.8, 3.1, 2.5);
     scene.add(cyanRimLight);
 
-    const violetFillLight = new THREE.PointLight(0x8b5cf6, 66, 20, 1.4);
-    violetFillLight.position.set(0.4, 0.2, 4.2);
+    const violetFillLight = new THREE.PointLight(0x8b5cf6, 74, 21, 1.38);
+    violetFillLight.position.set(0.6, 0.4, 4.3);
     scene.add(violetFillLight);
 
-    const backRimLight = new THREE.PointLight(0x38bdf8, 64, 18, 1.4);
+    const backRimLight = new THREE.PointLight(0x38bdf8, 68, 19, 1.38);
     backRimLight.position.set(-2.5, 3.8, -3.0);
     scene.add(backRimLight);
 
-    const magentaEdgeLight = new THREE.PointLight(0xec4899, 32, 16, 1.45);
+    const magentaEdgeLight = new THREE.PointLight(0xec4899, 34, 16, 1.45);
     magentaEdgeLight.position.set(-4.8, 0.0, 2.2);
     scene.add(magentaEdgeLight);
 
+    let composer: EffectComposer | null = null;
+    let bloomPass: UnrealBloomPass | null = null;
+    let outputPass: OutputPass | null = null;
+
     if (!isSoftwareGl) {
       RectAreaLightUniformsLib.init();
-      const overheadSoftbox = new THREE.RectAreaLight(0x67e8f9, 2.8, 7.2, 2.2);
-      overheadSoftbox.position.set(-2.4, 5.4, 1.4);
+      const overheadSoftbox = new THREE.RectAreaLight(0x67e8f9, 3.0, 7.4, 2.4);
+      overheadSoftbox.position.set(-2.4, 5.4, 1.5);
       overheadSoftbox.lookAt(-2.4, 0.3, 0);
       scene.add(overheadSoftbox);
+
+      composer = new EffectComposer(renderer);
+      composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      composer.setSize(width, height);
+      composer.addPass(new RenderPass(scene, camera));
+
+      bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(Math.max(1, Math.floor(width / 2)), Math.max(1, Math.floor(height / 2))),
+        0.26,
+        0.34,
+        0.92,
+      );
+      composer.addPass(bloomPass);
+
+      outputPass = new OutputPass();
+      composer.addPass(outputPass);
     }
 
     // Atmospheric environment (perspective grid floor, horizon monoliths, shards, particles)
@@ -261,8 +285,8 @@ export function HeroCanvas3D({
     heroCluster.add(vault.group);
 
     const cubeCyan = buildHollowDataCube(0x22d3ee);
-    cubeCyan.position.set(-0.2, -1.75, -1.35);
-    cubeCyan.scale.setScalar(0.62);
+    cubeCyan.position.set(-0.1, -1.6, -1.25);
+    cubeCyan.scale.setScalar(0.72);
     heroCluster.add(cubeCyan);
 
     const cubeViolet = buildHollowDataCube(0xa78bfa);
@@ -396,6 +420,12 @@ export function HeroCanvas3D({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (composer) {
+        composer.setSize(w, h);
+      }
+      if (bloomPass) {
+        bloomPass.resolution.set(Math.max(1, Math.floor(w / 2)), Math.max(1, Math.floor(h / 2)));
+      }
     };
 
     const handleContextLost = (event: Event) => {
@@ -547,7 +577,7 @@ export function HeroCanvas3D({
       // Animate Floating Geometric Data Cubes
       cubeCyan.rotation.x = elapsed * 0.42;
       cubeCyan.rotation.y = elapsed * 0.32;
-      cubeCyan.position.y = -1.75 + Math.sin(elapsed * 1.15) * 0.11;
+      cubeCyan.position.y = -1.6 + Math.sin(elapsed * 1.15) * 0.11;
 
       if (cubeViolet.visible) {
         cubeViolet.rotation.x = -elapsed * 0.3;
@@ -617,10 +647,10 @@ export function HeroCanvas3D({
 
         const baseFaceEmissive =
           spec.depthLayer === 'background'
-            ? 0.42
+            ? 0.46
             : spec.depthLayer === 'midground'
-              ? 0.54
-              : 0.66;
+              ? 0.58
+              : 0.7;
         const targetFace = isHighlighted ? 0.95 : baseFaceEmissive;
         plaque.faceMaterial.emissiveIntensity = dampValue(
           plaque.faceMaterial.emissiveIntensity,
@@ -653,7 +683,11 @@ export function HeroCanvas3D({
       // Subtle atmospheric drift on energy particles
       env.particles.rotation.y = elapsed * 0.03;
 
-      renderer.render(scene, camera);
+      if (composer && tier !== 'mobile') {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
       scheduleNextFrame();
     }
 
@@ -733,6 +767,9 @@ export function HeroCanvas3D({
 
       textures.dispose();
       envTarget.dispose();
+      bloomPass?.dispose();
+      outputPass?.dispose();
+      composer?.dispose();
       renderer.dispose();
       if (canvasEl.parentNode === container) {
         container.removeChild(canvasEl);

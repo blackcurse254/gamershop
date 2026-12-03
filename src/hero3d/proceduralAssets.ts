@@ -14,11 +14,11 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   gridCanvas.width = 512;
   gridCanvas.height = 512;
   const gCtx = gridCanvas.getContext('2d')!;
-  gCtx.fillStyle = '#010308';
+  gCtx.fillStyle = '#000000';
   gCtx.fillRect(0, 0, 512, 512);
 
   // Subtle sub-grid lines
-  gCtx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+  gCtx.strokeStyle = 'rgba(34, 211, 238, 0.28)';
   gCtx.lineWidth = 1.25;
   for (let i = 0; i <= 512; i += 64) {
     gCtx.beginPath();
@@ -146,59 +146,60 @@ export interface QuantumVaultParts {
 export function buildQuantumVaultCore(isSoftwareGl: boolean): QuantumVaultParts {
   const group = new THREE.Group();
 
-  // Shared materials with crisp brushed-gunmetal, titanium, and deep jewel-cyan contrast
+  // Shared materials with crisp brushed-gunmetal, anisotropic titanium, and deep jewel-cyan contrast
   const obsidianMat = new THREE.MeshStandardMaterial({
-    color: 0x111a33,
-    roughness: 0.24,
+    color: 0x162244,
+    roughness: 0.22,
     metalness: 0.9,
-    envMapIntensity: 1.5,
+    envMapIntensity: 1.65,
   });
   const titaniumMat = isSoftwareGl
     ? new THREE.MeshStandardMaterial({
-        color: 0xcbd5e1,
-        roughness: 0.14,
-        metalness: 0.96,
+        color: 0xb0c4de,
+        roughness: 0.16,
+        metalness: 0.94,
       })
     : new THREE.MeshPhysicalMaterial({
-        color: 0xdbeafe,
-        roughness: 0.11,
+        color: 0xc8daf0,
+        roughness: 0.14,
         metalness: 0.96,
-        clearcoat: 0.92,
+        anisotropy: 0.75,
+        clearcoat: 0.9,
       });
   const violetMetalMat = new THREE.MeshStandardMaterial({
     color: 0x7c3aed,
     roughness: 0.16,
-    metalness: 0.82,
+    metalness: 0.84,
     emissive: 0x6d28d9,
-    emissiveIntensity: 1.35,
+    emissiveIntensity: 1.4,
   });
   const cyanEmissiveMat = new THREE.MeshStandardMaterial({
     color: 0x67e8f9,
-    emissive: 0x06b6d4,
-    emissiveIntensity: 2.5,
+    emissive: 0x22d3ee,
+    emissiveIntensity: 2.75,
     roughness: 0.12,
-    metalness: 0.25,
+    metalness: 0.2,
   });
   const crystalMat = isSoftwareGl
     ? new THREE.MeshStandardMaterial({
-        color: 0x0684a8,
+        color: 0x0284c7,
         emissive: 0x0369a1,
-        emissiveIntensity: 1.25,
+        emissiveIntensity: 1.35,
         roughness: 0.06,
         metalness: 0.45,
         transparent: true,
-        opacity: 0.82,
+        opacity: 0.78,
       })
     : new THREE.MeshPhysicalMaterial({
         color: 0x06b6d4,
         emissive: 0x0369a1,
-        emissiveIntensity: 1.25,
-        roughness: 0.05,
-        metalness: 0.15,
-        transmission: 0.78,
+        emissiveIntensity: 1.35,
+        roughness: 0.04,
+        metalness: 0.12,
+        transmission: 0.8,
         transparent: true,
         opacity: 0.94,
-        ior: 1.85,
+        ior: 1.9,
         thickness: 1.5,
         clearcoat: 1.0,
       });
@@ -212,9 +213,9 @@ export function buildQuantumVaultCore(isSoftwareGl: boolean): QuantumVaultParts 
   const crystalEdges = new THREE.LineSegments(
     new THREE.EdgesGeometry(crystalGeo),
     new THREE.LineBasicMaterial({
-      color: 0x67e8f9,
+      color: 0xa5f3fc,
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.96,
     }),
   );
   innerCrystal.add(crystalEdges);
@@ -279,28 +280,28 @@ export function buildQuantumVaultCore(isSoftwareGl: boolean): QuantumVaultParts 
   orbitRing.rotation.y = Math.PI / 6;
   group.add(orbitRing);
 
-  // 5-8. Four chamfered corner stabilizer pylons around the octagonal frame
-  const finShape = createRoundedRectShape(0.24, 0.62, 0.05);
+  // 5-8. Four precision chamfered corner stabilizer pylons around the octagonal frame
+  const finShape = createRoundedRectShape(0.22, 0.58, 0.045);
   const finGeo = new THREE.ExtrudeGeometry(finShape, {
-    depth: 0.16,
+    depth: 0.15,
     bevelEnabled: true,
     bevelThickness: 0.03,
-    bevelSize: 0.03,
+    bevelSize: 0.025,
     bevelSegments: 2,
   });
   finGeo.center();
 
-  const tipGeo = new THREE.BoxGeometry(0.1, 0.28, 0.2);
+  const tipGeo = new THREE.BoxGeometry(0.06, 0.26, 0.19);
 
   for (let i = 0; i < 4; i++) {
     const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
     const pylonGroup = new THREE.Group();
-    const finMesh = new THREE.Mesh(finGeo, titaniumMat);
+    const finMesh = new THREE.Mesh(finGeo, obsidianMat);
     const tipMesh = new THREE.Mesh(tipGeo, cyanEmissiveMat);
-    tipMesh.position.set(0, 0.14, 0);
+    tipMesh.position.set(0, 0.13, 0);
     pylonGroup.add(finMesh, tipMesh);
 
-    const dist = 2.02;
+    const dist = 2.0;
     pylonGroup.position.set(Math.cos(angle) * dist, Math.sin(angle) * dist, 0);
     pylonGroup.rotation.z = angle - Math.PI / 2;
     outerRing.add(pylonGroup);
@@ -527,17 +528,21 @@ export function buildHollowDataCube(accentHex: number): THREE.Group {
   const group = new THREE.Group();
 
   const frameMat = new THREE.MeshStandardMaterial({
-    color: 0x263452,
-    roughness: 0.28,
-    metalness: 0.88,
+    color: 0x334155,
+    roughness: 0.22,
+    metalness: 0.92,
   });
-  const coreMat = new THREE.MeshBasicMaterial({
+  const coreMat = new THREE.MeshStandardMaterial({
     color: accentHex,
+    emissive: accentHex,
+    emissiveIntensity: 1.75,
+    roughness: 0.15,
+    metalness: 0.2,
   });
   const wireMat = new THREE.LineBasicMaterial({
     color: accentHex,
     transparent: true,
-    opacity: 0.8,
+    opacity: 0.88,
   });
 
   // 1. Inner glowing core cube
@@ -587,13 +592,14 @@ export function buildAtmosphericEnvironment(
 ): EnvironmentObjects {
   const floorGroup = new THREE.Group();
 
-  // Base obsidian deck with zero diffuse/Fresnel gray wash so lower background stays deep midnight black
+  // Base obsidian deck with specularIntensity: 0 to eliminate grazing Fresnel gray glare while preserving shadows
   const baseFloor = new THREE.Mesh(
     new THREE.PlaneGeometry(42, 42),
-    new THREE.MeshStandardMaterial({
-      color: 0x000000,
+    new THREE.MeshPhysicalMaterial({
+      color: 0x02040c,
       roughness: 1.0,
       metalness: 0.0,
+      specularIntensity: 0.0,
       envMapIntensity: 0.0,
       alphaMap: textures.floorFadeTexture,
       transparent: true,
@@ -604,21 +610,16 @@ export function buildAtmosphericEnvironment(
   baseFloor.receiveShadow = true;
   floorGroup.add(baseFloor);
 
-  // Offset perspective grid layer fading gently away from the 3D cluster
+  // Additive perspective grid layer over pure #000000 background so only crisp neon lines illuminate
   const gridFloor = new THREE.Mesh(
     new THREE.PlaneGeometry(42, 42),
-    new THREE.MeshStandardMaterial({
-      color: 0x010308,
+    new THREE.MeshBasicMaterial({
       map: textures.gridTexture,
-      emissive: 0x38bdf8,
-      emissiveMap: textures.gridTexture,
-      emissiveIntensity: 0.48,
-      roughness: 1.0,
-      metalness: 0.0,
-      envMapIntensity: 0.0,
       alphaMap: textures.floorFadeTexture,
       transparent: true,
-      opacity: 0.68,
+      opacity: 0.62,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
@@ -670,16 +671,16 @@ export function buildAtmosphericEnvironment(
   deckRingOuter.position.set(-2.45, -2.19, -0.8);
   floorGroup.add(deckRingOuter);
 
-  // Distant monolithic architectural structures kept deep indigo-obsidian for strong foreground separation
+  // Distant monolithic architectural structures kept deep indigo-slate for crisp foreground separation
   const monolithCount = 24;
   const monolithGeo = new THREE.BoxGeometry(1.1, 1, 1.1);
   const monolithMat = new THREE.MeshStandardMaterial({
-    color: 0x090f24,
-    roughness: 0.62,
-    metalness: 0.5,
-    envMapIntensity: 0.2,
-    emissive: 0x100c2b,
-    emissiveIntensity: 0.2,
+    color: 0x0c1430,
+    roughness: 0.55,
+    metalness: 0.58,
+    envMapIntensity: 0.28,
+    emissive: 0x151038,
+    emissiveIntensity: 0.25,
   });
   const monoliths = new THREE.InstancedMesh(monolithGeo, monolithMat, monolithCount);
   const dummy = new THREE.Object3D();
