@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, BadgeCheck, ChevronDown, ChevronLeft, CircleHelp, Gamepad2, Headphones, Heart, Menu, Minus, Plus, Search, ShieldCheck, ShoppingBag, Star, UserRound, X, Zap } from 'lucide-react';
 import './storefront.css';
+import { HeroSection } from '../components/HeroSection';
+import { HeroFocusMode } from '../hero3d/sceneConfig';
 
 type Page = 'home' | 'catalog' | 'product' | 'cart' | 'checkout' | 'account';
 type Category = 'همه' | 'بازی‌ها' | 'گیفت کارت' | 'اشتراک‌ها' | 'ارز و آیتم' | 'کد دیجیتال';
@@ -46,6 +48,7 @@ function ProductCard({ product, onOpen, onAdd }: { product: Product; onOpen: (p:
 
 export default function Storefront() {
   const [page, setPage] = useState<Page>('home');
+  const [heroFocus, setHeroFocus] = useState<HeroFocusMode>('overview');
   const [category, setCategory] = useState<Category>('همه');
   const [selected, setSelected] = useState<Product>(products[0]);
   const [cart, setCart] = useState<{ product: Product; qty: number }[]>([]);
@@ -96,15 +99,7 @@ export default function Storefront() {
 
     {page === 'home' && <>
       <main>
-        <section className="hero-section"><div className="hero-backdrop"><div className="hero-grid" /><div className="hero-disc disc-a" /><div className="hero-disc disc-b" /><div className="hero-disc disc-c" /></div>
-          <div className="hero-inner"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line" /> بازی، فراتر از انتظار <span className="eyebrow-index">01 / 04</span></div>
-            <h1>دنیای بازی،<br /><em>بدون مرز.</em></h1><p>از بازی‌های محبوب تا گیفت‌کارت و اشتراک‌های دیجیتال؛ انتخابت را پیدا کن و دنیای تازه‌ای را شروع کن.</p>
-            <div className="hero-actions"><button className="btn-primary" onClick={() => go('catalog')}>ورود به فروشگاه <ArrowLeft size={18} /></button><button className="btn-quiet" onClick={() => { setCategory('بازی‌ها'); go('catalog'); }}>کشف بازی‌ها <span>↙</span></button></div>
-            <div className="hero-proof"><span><ShieldCheck size={16} /> خرید با اطمینان</span><span><Headphones size={16} /> همراهی و پشتیبانی</span></div>
-          </div>
-          <div className="hero-visual"><div className="hero-visual-top"><span>AXION / 2026</span><span>PLAY DIFFERENT</span></div><div className="hero-visual-main"><div className="hero-ring ring-one" /><div className="hero-ring ring-two" /><div className="hero-core"><Gamepad2 strokeWidth={1.1} /></div><div className="hero-float float-one">LEVEL<br /><b>UP</b></div><div className="hero-float float-two">GAME<br /><b>ON</b></div><span className="hero-cross cross-one">✳</span><span className="hero-cross cross-two">✳</span></div><div className="hero-visual-bottom"><span>YOUR NEXT<br />ADVENTURE</span><b>AX<span>•</span>001</b></div></div></div>
-          <div className="hero-bottomline"><span>SCROLL TO EXPLORE</span><span className="scroll-track"><i /></span><span>01 — 06</span></div>
-        </section>
+        <HeroSection focusMode={heroFocus} onSelectFocus={setHeroFocus} />
         <section className="trust-strip"><div><ShieldCheck /><span><b>انتخاب مطمئن</b><small>اطلاعات شفاف محصول</small></span></div><div><Zap /><span><b>تجربه ساده</b><small>فرآیند خرید روان</small></span></div><div><Headphones /><span><b>پشتیبانی همراه</b><small>در کنار کاربران</small></span></div><div><BadgeCheck /><span><b>تنوع دیجیتال</b><small>همه‌چیز در یک مقصد</small></span></div></section>
         <section className="section-block category-section"><div className="section-heading"><div><span className="section-kicker">01 — BROWSE BY TYPE</span><h2>از کجا شروع می‌کنی؟</h2><p>مسیرت را انتخاب کن؛ بقیه‌اش با تو.</p></div><button className="text-link" onClick={() => go('catalog')}>همه دسته‌بندی‌ها <ArrowLeft size={16} /></button></div>
           <div className="category-grid">{categories.map((c, i) => <button key={c.title} className={'category-tile ' + c.tone} onClick={() => { setCategory(c.title); go('catalog'); }}><span className="category-number">{c.mark}</span><span className="category-art"><span>{['✳','◈','⌁','✦'][i]}</span></span><span className="category-info"><b>{c.title}</b><small>{c.detail}</small></span><span className="category-arrow"><ArrowLeft size={18} /></span></button>)}</div>
