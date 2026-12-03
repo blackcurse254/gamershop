@@ -9,6 +9,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { BrandPlaqueInstance, buildBrandPlaque } from './brandMarks';
 import {
   buildAtmosphericEnvironment,
+  buildHoloGiftCard,
   buildHollowDataCube,
   buildQuantumVaultCore,
   createProceduralTextures,
@@ -17,6 +18,7 @@ import {
   BRAND_PLAQUE_SPECS,
   BrandId,
   BrandPlaqueSpec,
+  clamp,
   computeParallaxOffset,
   dampValue,
   DeviceTier,
@@ -53,6 +55,80 @@ function detectSoftwareWebGL(): { supported: boolean; isSoftwareGl: boolean } {
   } catch {
     return { supported: false, isSoftwareGl: true };
   }
+}
+
+function createPassCardTexture(
+  title: string,
+  subtitle: string,
+  code: string,
+  accentColor: string,
+  maxAnisotropy: number,
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 768;
+  canvas.height = 480;
+  const ctx = canvas.getContext('2d')!;
+
+  const bgGrad = ctx.createLinearGradient(0, 0, 768, 480);
+  bgGrad.addColorStop(0, '#191c25');
+  bgGrad.addColorStop(0.55, '#101218');
+  bgGrad.addColorStop(1, '#08090d');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, 768, 480);
+
+  // Diagonal champagne shimmer band
+  const sheen = ctx.createLinearGradient(80, 0, 560, 480);
+  sheen.addColorStop(0, 'rgba(226, 185, 111, 0)');
+  sheen.addColorStop(0.45, 'rgba(226, 185, 111, 0.11)');
+  sheen.addColorStop(0.6, 'rgba(216, 220, 227, 0.08)');
+  sheen.addColorStop(1, 'rgba(226, 185, 111, 0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, 768, 480);
+
+  // Subtle concentric rings
+  ctx.strokeStyle = 'rgba(226, 185, 111, 0.14)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(620, 110, 180, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(620, 110, 120, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Inner metallic border
+  ctx.strokeStyle = accentColor;
+  ctx.globalAlpha = 0.5;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(22, 22, 724, 436);
+  ctx.globalAlpha = 1;
+
+  // Brand header
+  ctx.fillStyle = accentColor;
+  ctx.font = '700 24px Outfit, sans-serif';
+  ctx.fillText('AXION VAULT PASS', 48, 72);
+
+  ctx.fillStyle = '#9aa1ad';
+  ctx.font = '500 18px Outfit, sans-serif';
+  ctx.fillText('OFFICIAL ACCESS', 575, 72);
+
+  // Main pass title
+  ctx.fillStyle = '#f4f3ef';
+  ctx.font = '700 42px Outfit, sans-serif';
+  ctx.fillText(title, 48, 300);
+
+  ctx.fillStyle = '#c5cad4';
+  ctx.font = '500 22px Outfit, sans-serif';
+  ctx.fillText(subtitle, 48, 344);
+
+  // Bottom code strip
+  ctx.fillStyle = accentColor;
+  ctx.font = '600 20px "JetBrains Mono", monospace';
+  ctx.fillText(code, 48, 422);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy;
+  return tex;
 }
 
 // Module-scoped scratch objects to avoid per-frame GC allocations
@@ -136,7 +212,7 @@ export function HeroCanvas3D({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.92;
+    renderer.toneMappingExposure = 0.94;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -148,13 +224,10 @@ export function HeroCanvas3D({
     container.appendChild(canvasEl);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x11151b);
-    scene.fog = new THREE.FogExp2(0x11151b, 0.014);
+    scene.background = new THREE.Color(0x0a0b0e);
+    scene.fog = new THREE.FogExp2(0x0a0b0e, 0.015);
 
-    const getTargetFraming = (
-      mode: HeroFocusMode,
-      tier: DeviceTier,
-    ) => {
+    const getTargetFraming = (mode: HeroFocusMode, tier: DeviceTier) => {
       const basePose = HERO_CAMERA_POSES[mode];
       if (tier === 'mobile') {
         return {
@@ -192,20 +265,20 @@ export function HeroCanvas3D({
     _lookAtTarget.set(initialFraming.lookX, initialFraming.lookY, initialFraming.lookZ);
     camera.lookAt(_lookAtTarget);
 
-    // Studio IBL environment map for crisp metallic, glass, and crystal reflections
+    // Studio IBL environment map for metallic, glass, and brushed gold reflections
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = 0.68;
+    scene.environmentIntensity = 0.72;
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // High-contrast cinematic lighting rig: deep obsidian lows + balanced cyan/violet illumination
-    const hemiLight = new THREE.HemisphereLight(0xa3c9e8, 0x11151b, 0.42);
+    // Refined Obsidian & Champagne Gold studio lighting rig (comfortable on eyes, zero harsh glare)
+    const hemiLight = new THREE.HemisphereLight(0x9aa8bf, 0x0a0b0e, 0.46);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf1f2e9, 0.98);
+    const keyLight = new THREE.DirectionalLight(0xfff3de, 1.06);
     keyLight.position.set(4.5, 8.0, 7.5);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -221,21 +294,21 @@ export function HeroCanvas3D({
     }
     scene.add(keyLight);
 
-    const cyanRimLight = new THREE.PointLight(0x38bdf8, 20, 18, 1.5);
-    cyanRimLight.position.set(-4.8, 3.1, 2.5);
-    scene.add(cyanRimLight);
+    const goldRimLight = new THREE.PointLight(0xe2b96f, 16, 18, 1.5);
+    goldRimLight.position.set(-4.8, 3.1, 2.5);
+    scene.add(goldRimLight);
 
-    const violetFillLight = new THREE.PointLight(0xa99aff, 16, 18, 1.5);
-    violetFillLight.position.set(0.6, 0.4, 4.3);
-    scene.add(violetFillLight);
+    const platinumFillLight = new THREE.PointLight(0x9aa8bf, 12, 18, 1.5);
+    platinumFillLight.position.set(0.6, 0.4, 4.3);
+    scene.add(platinumFillLight);
 
-    const backRimLight = new THREE.PointLight(0x8bc9f4, 13, 17, 1.5);
+    const backRimLight = new THREE.PointLight(0xd8dce3, 10, 17, 1.5);
     backRimLight.position.set(-2.5, 3.8, -3.0);
     scene.add(backRimLight);
 
-    const magentaEdgeLight = new THREE.PointLight(0xff9279, 7, 14, 1.6);
-    magentaEdgeLight.position.set(-4.8, 0.0, 2.2);
-    scene.add(magentaEdgeLight);
+    const copperEdgeLight = new THREE.PointLight(0xc98a78, 7, 14, 1.6);
+    copperEdgeLight.position.set(-4.8, 0.0, 2.2);
+    scene.add(copperEdgeLight);
 
     let composer: EffectComposer | null = null;
     let bloomPass: UnrealBloomPass | null = null;
@@ -243,7 +316,7 @@ export function HeroCanvas3D({
 
     if (!isSoftwareGl) {
       RectAreaLightUniformsLib.init();
-      const overheadSoftbox = new THREE.RectAreaLight(0xc8e4fa, 1.1, 7.4, 2.4);
+      const overheadSoftbox = new THREE.RectAreaLight(0xf5e8cf, 1.0, 7.4, 2.4);
       overheadSoftbox.position.set(-2.4, 5.4, 1.5);
       overheadSoftbox.lookAt(-2.4, 0.3, 0);
       scene.add(overheadSoftbox);
@@ -256,8 +329,8 @@ export function HeroCanvas3D({
       bloomPass = new UnrealBloomPass(
         new THREE.Vector2(Math.max(1, Math.floor(width / 2)), Math.max(1, Math.floor(height / 2))),
         0.06,
-        0.28,
-        0.96,
+        0.26,
+        0.95,
       );
       composer.addPass(bloomPass);
 
@@ -265,7 +338,7 @@ export function HeroCanvas3D({
       composer.addPass(outputPass);
     }
 
-    // Atmospheric environment (perspective grid floor, horizon monoliths, shards, particles)
+    // Atmospheric environment
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     const textures = createProceduralTextures(maxAniso);
     const maxParticles = getParticleCountForTier('desktop');
@@ -275,29 +348,56 @@ export function HeroCanvas3D({
     scene.add(env.shards);
     scene.add(env.particles);
 
-    // Central sci-fi core & hollow geometric structures anchored behind the floating brand plaques
+    // Central vault core, floating 3D pass cards & geometric nodes
     const heroCluster = new THREE.Group();
     scene.add(heroCluster);
 
     const vault = buildQuantumVaultCore(isSoftwareGl);
-    vault.group.position.set(-2.55, 0.25, -1.15);
-    vault.group.scale.setScalar(0.78);
+    vault.group.position.set(-2.55, 0.28, -1.05);
+    vault.group.scale.setScalar(0.8);
     heroCluster.add(vault.group);
 
-    const cubeCyan = buildHollowDataCube(0x22d3ee);
-    cubeCyan.position.set(-0.1, -1.6, -1.25);
-    cubeCyan.scale.setScalar(0.72);
-    heroCluster.add(cubeCyan);
+    // Floating 3D Metallic Pass Cards (Subscriptions & Legal Accounts showcase)
+    const accountPassTex = createPassCardTexture(
+      'PS PLUS & ACCOUNT',
+      'LIFETIME WARRANTY · CAP 2 & 3',
+      'AX-9402-LEGAL',
+      '#e2b96f',
+      maxAniso,
+    );
+    const accountPassCard = buildHoloGiftCard(accountPassTex);
+    accountPassCard.position.set(-3.05, 0.02, 0.72);
+    accountPassCard.rotation.set(0.14, 0.38, -0.06);
+    accountPassCard.scale.setScalar(0.56);
+    heroCluster.add(accountPassCard);
 
-    const cubeViolet = buildHollowDataCube(0xa78bfa);
-    cubeViolet.position.set(-4.85, 0.85, -1.95);
-    cubeViolet.scale.setScalar(0.72);
-    heroCluster.add(cubeViolet);
+    const servicePassTex = createPassCardTexture(
+      'GAME PASS & REGION',
+      'INSTANT ACTIVATION · PC / XBOX',
+      'AX-7740-PASS',
+      '#d8dce3',
+      maxAniso,
+    );
+    const servicePassCard = buildHoloGiftCard(servicePassTex);
+    servicePassCard.position.set(-1.35, -0.18, 0.25);
+    servicePassCard.rotation.set(-0.08, -0.26, 0.08);
+    servicePassCard.scale.setScalar(0.5);
+    heroCluster.add(servicePassCard);
 
-    const cubeMagenta = buildHollowDataCube(0xf472b6);
-    cubeMagenta.position.set(-1.15, 2.55, -2.95);
-    cubeMagenta.scale.setScalar(0.58);
-    heroCluster.add(cubeMagenta);
+    const cubeGold = buildHollowDataCube(0xe2b96f);
+    cubeGold.position.set(-0.1, -1.6, -1.25);
+    cubeGold.scale.setScalar(0.7);
+    heroCluster.add(cubeGold);
+
+    const cubePlatinum = buildHollowDataCube(0xd8dce3);
+    cubePlatinum.position.set(-4.85, 0.85, -1.95);
+    cubePlatinum.scale.setScalar(0.7);
+    heroCluster.add(cubePlatinum);
+
+    const cubeCopper = buildHollowDataCube(0xc98a78);
+    cubeCopper.position.set(-1.15, 2.55, -2.95);
+    cubeCopper.scale.setScalar(0.56);
+    heroCluster.add(cubeCopper);
 
     // Floating 3D Brand Ecosystem Plaques across 3 depth layers
     const plaques: BrandPlaqueInstance[] = BRAND_PLAQUE_SPECS.map((spec) => {
@@ -310,7 +410,6 @@ export function HeroCanvas3D({
       plaques.map((p) => [p.spec.id, p]),
     );
 
-    // Apply initial device-tier visibility & particle draw range
     let appliedTier: DeviceTier | null = null;
     const syncTierResources = (tier: DeviceTier) => {
       if (appliedTier === tier) return;
@@ -325,8 +424,9 @@ export function HeroCanvas3D({
       env.particles.geometry.setDrawRange(0, particleTarget);
       env.shards.count = tier === 'mobile' ? 14 : tier === 'tablet' ? 24 : env.shardCount;
 
-      cubeViolet.visible = tier !== 'mobile';
-      cubeMagenta.visible = tier === 'desktop';
+      cubePlatinum.visible = tier !== 'mobile';
+      cubeCopper.visible = tier === 'desktop';
+      servicePassCard.visible = tier !== 'mobile';
     };
     syncTierResources(deviceTierRef.current);
 
@@ -334,9 +434,16 @@ export function HeroCanvas3D({
       renderer.compile(scene, camera);
     }
 
-    // Parallax, camera damping & raycasting state
+    // Parallax, interactive drag rotation, camera damping & raycasting state
     const pointerTarget: ParallaxOffset = { x: 0, y: 0 };
     const pointerCurrent: ParallaxOffset = { x: 0, y: 0 };
+    const dragOffset = { x: 0, y: 0 };
+    const dragCurrent = { x: 0, y: 0 };
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragDistance = 0;
+
     const camPosCurrent = {
       x: initialFraming.camX,
       y: initialFraming.camY,
@@ -373,12 +480,42 @@ export function HeroCanvas3D({
     const setRaycastHover = (nextId: BrandId | null) => {
       if (raycastHoveredId === nextId) return;
       raycastHoveredId = nextId;
-      canvasEl.style.cursor = nextId ? 'pointer' : '';
+      if (!isDragging) {
+        canvasEl.style.cursor = nextId ? 'pointer' : 'grab';
+      }
       onHoverBrandRef.current(nextId);
+    };
+
+    canvasEl.style.cursor = 'grab';
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' || deviceTierRef.current === 'mobile') return;
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragDistance = 0;
+      canvasEl.style.cursor = 'grabbing';
+    };
+
+    const handlePointerUp = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      canvasEl.style.cursor = raycastHoveredId ? 'pointer' : 'grab';
     };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch' || deviceTierRef.current === 'mobile') return;
+
+      if (isDragging) {
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        dragDistance += Math.abs(dx) + Math.abs(dy);
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragOffset.x = clamp(dragOffset.x + dx * 0.0028, -0.35, 0.35);
+        dragOffset.y = clamp(dragOffset.y + dy * 0.002, -0.18, 0.18);
+      }
+
       const offset = computeParallaxOffset(
         e.clientX,
         e.clientY,
@@ -400,11 +537,12 @@ export function HeroCanvas3D({
     const handlePointerLeave = () => {
       pointerTarget.x = 0;
       pointerTarget.y = 0;
+      isDragging = false;
       setRaycastHover(null);
     };
 
     const handleCanvasClick = (e: MouseEvent) => {
-      if (deviceTierRef.current === 'mobile') return;
+      if (deviceTierRef.current === 'mobile' || dragDistance > 8) return;
       const hitBrand = raycastBrandAtClientPos(e.clientX, e.clientY);
       if (!hitBrand) return;
       const matched = plaqueByBrand.get(hitBrand);
@@ -433,6 +571,8 @@ export function HeroCanvas3D({
       onUnavailableRef.current?.();
     };
 
+    canvasEl.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     container.addEventListener('pointerleave', handlePointerLeave);
     canvasEl.addEventListener('click', handleCanvasClick);
@@ -530,24 +670,29 @@ export function HeroCanvas3D({
       lastTimeMs = nowMs;
       const elapsed = (nowMs - startTimeMs) / 1000;
 
-      // Exponentially damped mouse parallax (disabled on mobile for touch/battery clarity)
       const targetPx = isMobile ? 0 : pointerTarget.x;
       const targetPy = isMobile ? 0 : pointerTarget.y;
       pointerCurrent.x = dampValue(pointerCurrent.x, targetPx, 4.5, delta);
       pointerCurrent.y = dampValue(pointerCurrent.y, targetPy, 4.5, delta);
 
-      // Responsive camera framing so all visible plaques stay cleanly inside viewport
+      if (!isDragging) {
+        dragOffset.x = dampValue(dragOffset.x, 0, 1.4, delta);
+        dragOffset.y = dampValue(dragOffset.y, 0, 1.4, delta);
+      }
+      dragCurrent.x = dampValue(dragCurrent.x, dragOffset.x, 6.0, delta);
+      dragCurrent.y = dampValue(dragCurrent.y, dragOffset.y, 6.0, delta);
+
       const framing = getTargetFraming(focusModeRef.current, tier);
 
       camPosCurrent.x = dampValue(
         camPosCurrent.x,
-        framing.camX + pointerCurrent.x * 0.58,
+        framing.camX + pointerCurrent.x * 0.56,
         4.2,
         delta,
       );
       camPosCurrent.y = dampValue(
         camPosCurrent.y,
-        framing.camY + pointerCurrent.y * 0.38,
+        framing.camY + pointerCurrent.y * 0.36,
         4.2,
         delta,
       );
@@ -561,37 +706,48 @@ export function HeroCanvas3D({
       _lookAtTarget.set(lookCurrent.x, lookCurrent.y, lookCurrent.z);
       camera.lookAt(_lookAtTarget);
 
-      // Subtle overall cluster parallax sway
-      heroCluster.rotation.y = pointerCurrent.x * 0.06;
-      heroCluster.rotation.x = -pointerCurrent.y * 0.035;
+      // Interactive cluster sway + drag inspection
+      heroCluster.rotation.y = pointerCurrent.x * 0.055 + dragCurrent.x;
+      heroCluster.rotation.x = -pointerCurrent.y * 0.032 + dragCurrent.y;
 
-      // Animate Central Quantum Core & Orbital Gyroscope
-      vault.group.position.y = 0.25 + Math.sin(elapsed * 0.85) * 0.12;
-      vault.innerCrystal.rotation.y = elapsed * 0.5;
-      vault.innerCrystal.rotation.x = Math.sin(elapsed * 0.38) * 0.22;
-      vault.outerRing.rotation.z = elapsed * 0.16;
-      vault.innerRing.rotation.y = elapsed * 0.38;
-      vault.innerRing.rotation.x = Math.PI / 3 + Math.sin(elapsed * 0.32) * 0.18;
-      vault.orbitRing.rotation.z = -elapsed * 0.24;
+      // Animate Vault Core
+      vault.group.position.y = 0.28 + Math.sin(elapsed * 0.85) * 0.12;
+      vault.innerCrystal.rotation.y = elapsed * 0.45;
+      vault.innerCrystal.rotation.x = Math.sin(elapsed * 0.36) * 0.22;
+      vault.outerRing.rotation.z = elapsed * 0.15;
+      vault.innerRing.rotation.y = elapsed * 0.34;
+      vault.innerRing.rotation.x = Math.PI / 3 + Math.sin(elapsed * 0.3) * 0.16;
+      vault.orbitRing.rotation.z = -elapsed * 0.22;
+
+      // Animate floating 3D metallic pass cards
+      accountPassCard.position.y = 0.02 + Math.sin(elapsed * 0.95 + 0.6) * 0.12;
+      accountPassCard.rotation.y = 0.38 + Math.sin(elapsed * 0.45) * 0.14;
+      accountPassCard.rotation.x = 0.14 + Math.cos(elapsed * 0.38) * 0.06;
+
+      if (servicePassCard.visible) {
+        servicePassCard.position.y = -0.18 + Math.cos(elapsed * 0.9 + 1.1) * 0.11;
+        servicePassCard.rotation.y = -0.26 + Math.cos(elapsed * 0.42) * 0.14;
+        servicePassCard.rotation.x = -0.08 + Math.sin(elapsed * 0.35) * 0.05;
+      }
 
       // Animate Floating Geometric Data Cubes
-      cubeCyan.rotation.x = elapsed * 0.42;
-      cubeCyan.rotation.y = elapsed * 0.32;
-      cubeCyan.position.y = -1.6 + Math.sin(elapsed * 1.15) * 0.11;
+      cubeGold.rotation.x = elapsed * 0.38;
+      cubeGold.rotation.y = elapsed * 0.3;
+      cubeGold.position.y = -1.6 + Math.sin(elapsed * 1.1) * 0.11;
 
-      if (cubeViolet.visible) {
-        cubeViolet.rotation.x = -elapsed * 0.3;
-        cubeViolet.rotation.y = elapsed * 0.44;
-        cubeViolet.position.y = 0.85 + Math.cos(elapsed * 1.0) * 0.13;
+      if (cubePlatinum.visible) {
+        cubePlatinum.rotation.x = -elapsed * 0.28;
+        cubePlatinum.rotation.y = elapsed * 0.4;
+        cubePlatinum.position.y = 0.85 + Math.cos(elapsed * 0.95) * 0.12;
       }
 
-      if (cubeMagenta.visible) {
-        cubeMagenta.rotation.z = elapsed * 0.34;
-        cubeMagenta.rotation.y = -elapsed * 0.26;
-        cubeMagenta.position.y = 2.55 + Math.sin(elapsed * 0.9 + 1.8) * 0.13;
+      if (cubeCopper.visible) {
+        cubeCopper.rotation.z = elapsed * 0.32;
+        cubeCopper.rotation.y = -elapsed * 0.24;
+        cubeCopper.position.y = 2.55 + Math.sin(elapsed * 0.85 + 1.8) * 0.12;
       }
 
-      // Mixed Motion & Hover Feedback on Floating Brand Ecosystem Plaques
+      // Floating Brand Plaques
       const extHovered = hoveredBrandRef.current;
       const activeBrand = activeBrandRef.current;
 
@@ -599,7 +755,6 @@ export function HeroCanvas3D({
         if (!plaque.group.visible) continue;
         const spec = plaque.spec;
 
-        // A. Continuous ambient motion: float + subtle orbital + slight depth drift + rotation
         const floatY = Math.sin(elapsed * spec.floatSpeed + spec.floatPhase) * 0.14;
         const orbitX =
           Math.cos(elapsed * (spec.floatSpeed * 0.55) + spec.floatPhase) * spec.orbitRadius;
@@ -607,7 +762,6 @@ export function HeroCanvas3D({
           Math.sin(elapsed * (spec.floatSpeed * 0.45) + spec.floatPhase) *
           (spec.orbitRadius * 0.75);
 
-        // B. Depth-layered mouse parallax
         const px = isMobile ? 0 : pointerCurrent.x * 0.42 * spec.parallaxMultiplier;
         const py = isMobile ? 0 : pointerCurrent.y * 0.28 * spec.parallaxMultiplier;
 
@@ -628,7 +782,6 @@ export function HeroCanvas3D({
         plaque.group.rotation.z =
           spec.rotation[2] + Math.sin(elapsed * 0.3 + spec.floatPhase) * 0.03;
 
-        // C. Hover / focus / selection illumination & scale feedback
         const isHighlighted =
           (!isMobile && (raycastHoveredId === spec.id || extHovered === spec.id)) ||
           activeBrand === spec.id;
@@ -637,7 +790,7 @@ export function HeroCanvas3D({
         plaque.currentScale = dampValue(plaque.currentScale, targetScale, 8.5, delta);
         plaque.group.scale.setScalar(plaque.currentScale);
 
-        const targetRim = isHighlighted ? 2.1 : plaque.baseRimEmissive;
+        const targetRim = isHighlighted ? 1.9 : plaque.baseRimEmissive;
         plaque.rimMaterial.emissiveIntensity = dampValue(
           plaque.rimMaterial.emissiveIntensity,
           targetRim,
@@ -647,11 +800,11 @@ export function HeroCanvas3D({
 
         const baseFaceEmissive =
           spec.depthLayer === 'background'
-            ? 0.38
+            ? 0.36
             : spec.depthLayer === 'midground'
-              ? 0.48
-              : 0.58;
-        const targetFace = isHighlighted ? 0.8 : baseFaceEmissive;
+              ? 0.46
+              : 0.56;
+        const targetFace = isHighlighted ? 0.78 : baseFaceEmissive;
         plaque.faceMaterial.emissiveIntensity = dampValue(
           plaque.faceMaterial.emissiveIntensity,
           targetFace,
@@ -660,7 +813,6 @@ export function HeroCanvas3D({
         );
       }
 
-      // Animate instanced geometric shards
       const activeShards = env.shards.count;
       for (let i = 0; i < activeShards; i++) {
         const s = env.shardBaseData[i];
@@ -680,7 +832,6 @@ export function HeroCanvas3D({
       }
       env.shards.instanceMatrix.needsUpdate = true;
 
-      // Subtle atmospheric drift on energy particles
       env.particles.rotation.y = elapsed * 0.03;
 
       if (composer && tier !== 'mobile') {
@@ -739,12 +890,16 @@ export function HeroCanvas3D({
       pauseAnimation();
       intersectionObserver?.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      canvasEl.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointermove', handlePointerMove);
       container.removeEventListener('pointerleave', handlePointerLeave);
       canvasEl.removeEventListener('click', handleCanvasClick);
       window.removeEventListener('resize', handleResize);
       canvasEl.removeEventListener('webglcontextlost', handleContextLost);
 
+      accountPassTex.dispose();
+      servicePassTex.dispose();
       for (const p of plaques) {
         p.texture.dispose();
       }

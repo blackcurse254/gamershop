@@ -95,8 +95,8 @@ test('getDeviceTier, getVisibleBrandsForTier, and getParticleCountForTier scale 
 test('BRAND_PLAQUE_SPECS include all 7 platforms across 3 depth layers on the left side for RTL', () => {
   const ids = BRAND_PLAQUE_SPECS.map((b) => b.id);
   assert.deepEqual(ids, [
-    'steam',
     'playstation',
+    'steam',
     'xbox',
     'apple',
     'google-play',
@@ -113,7 +113,7 @@ test('BRAND_PLAQUE_SPECS include all 7 platforms across 3 depth layers on the le
 });
 
 test('HERO_CAMERA_POSES frames 3D cluster on the left side for RTL layout', () => {
-  for (const mode of ['overview', 'games', 'giftcards'] as const) {
+  for (const mode of ['overview', 'accounts', 'subscriptions', 'services'] as const) {
     const pose = HERO_CAMERA_POSES[mode];
     assert.ok(pose.lookAtX > 0, `${mode} lookAtX should keep 3D cluster left-balanced in RTL`);
     assert.ok(pose.z > 6, `${mode} camera z should keep healthy FOV distance`);
@@ -130,14 +130,13 @@ test('Iranian localization helpers format Persian numbers, Toman currency, and J
   assert.ok(jalali.includes('۱۴۰۵'));
 });
 
-test('NAV_LINKS use familiar Persian categories', () => {
+test('NAV_LINKS use account, subscription, and service categories', () => {
   const labels = NAV_LINKS.map((l) => l.label);
   assert.deepEqual(labels, [
-    'بازی‌ها',
-    'گیفت کارت',
-    'ارز و آیتم بازی',
-    'اشتراک‌ها',
-    'کد دیجیتال',
+    'اکانت قانونی',
+    'اشتراک گیمینگ',
+    'خدمات بازی',
+    'گیفت کارت و شارژ',
   ]);
 });
 
@@ -145,9 +144,9 @@ test('filterCatalogSuggestions filters Persian titles and categories', () => {
   const all = filterCatalogSuggestions('');
   assert.ok(all.length >= 4);
 
-  const cards = filterCatalogSuggestions('گیفت کارت');
+  const cards = filterCatalogSuggestions('اشتراک گیمینگ');
   assert.ok(cards.length >= 1);
-  assert.ok(cards.every((item) => item.category === 'گیفت کارت'));
+  assert.ok(cards.every((item) => item.category === 'اشتراک گیمینگ'));
 
   const none = filterCatalogSuggestions('محصول-ناموجود-تست');
   assert.equal(none.length, 0);

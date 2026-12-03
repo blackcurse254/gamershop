@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Vazirmatn", "Oxanium", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Kufi Arabic", "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
-    background-color: #05070e;
-    color: #f1f5f9;
+    background-color: #0a0b0e;
+    color: #f4f3ef;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
@@ -18,6 +19,10 @@
       scroll-behavior: auto;
     }
   }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes scrollLinePulse {

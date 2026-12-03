@@ -390,33 +390,33 @@ export function createBrandBadgeTexture(
 
   const accent = `#${spec.accentHex.toString(16).padStart(6, '0')}`;
 
-  // Rich luminous sapphire-obsidian frosted glass backdrop
+  // Rich dark carbon-obsidian frosted glass backdrop
   const bg = ctx.createRadialGradient(256, 232, 18, 256, 256, 268);
-  bg.addColorStop(0, '#1e2c54');
-  bg.addColorStop(0.52, '#0e1733');
-  bg.addColorStop(1, '#060a18');
+  bg.addColorStop(0, '#232630');
+  bg.addColorStop(0.55, '#13151d');
+  bg.addColorStop(1, '#08090d');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Local inner radial backlight halo behind the brand glyph
+  // Subtle inner radial halo behind the brand glyph
   const coreGlow = ctx.createRadialGradient(256, 256, 12, 256, 256, 195);
-  coreGlow.addColorStop(0, `${accent}44`);
-  coreGlow.addColorStop(0.55, `${accent}18`);
+  coreGlow.addColorStop(0, `${accent}36`);
+  coreGlow.addColorStop(0.55, `${accent}14`);
   coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = coreGlow;
   ctx.fillRect(0, 0, 512, 512);
 
   // Diagonal crisp glass specular sheen
   const glassSheen = ctx.createLinearGradient(0, 0, 512, 512);
-  glassSheen.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
-  glassSheen.addColorStop(0.32, 'rgba(255, 255, 255, 0.03)');
-  glassSheen.addColorStop(0.55, 'rgba(139, 92, 246, 0.0)');
-  glassSheen.addColorStop(1, `${accent}26`);
+  glassSheen.addColorStop(0, 'rgba(255, 255, 255, 0.11)');
+  glassSheen.addColorStop(0.32, 'rgba(255, 255, 255, 0.025)');
+  glassSheen.addColorStop(0.55, 'rgba(226, 185, 111, 0.0)');
+  glassSheen.addColorStop(1, `${accent}1f`);
   ctx.fillStyle = glassSheen;
   ctx.fillRect(0, 0, 512, 512);
 
   // Recessed dark bezel gasket margin for crisp ambient occlusion depth
-  ctx.strokeStyle = 'rgba(2, 6, 18, 0.85)';
+  ctx.strokeStyle = 'rgba(5, 6, 9, 0.88)';
   ctx.lineWidth = 18;
   ctx.strokeRect(9, 9, 494, 494);
 
@@ -520,20 +520,20 @@ export function buildBrandPlaque(
 
   const slabMat = isSoftwareGl
     ? new THREE.MeshStandardMaterial({
-        color: 0x1a2747,
-        roughness: 0.2,
-        metalness: 0.78,
+        color: 0x171a22,
+        roughness: 0.24,
+        metalness: 0.82,
         transparent: isBackground,
-        opacity: isBackground ? 0.86 : 0.98,
+        opacity: isBackground ? 0.88 : 0.98,
       })
     : new THREE.MeshPhysicalMaterial({
-        color: 0x1a2747,
-        roughness: 0.14,
-        metalness: 0.82,
+        color: 0x171a22,
+        roughness: 0.16,
+        metalness: 0.86,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
+        clearcoatRoughness: 0.09,
         transparent: true,
-        opacity: isBackground ? 0.86 : 0.98,
+        opacity: isBackground ? 0.88 : 0.98,
       });
   const slabMesh = new THREE.Mesh(slabGeo, slabMat);
   group.add(slabMesh);
