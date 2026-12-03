@@ -136,7 +136,7 @@ export function HeroCanvas3D({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.32;
+    renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -148,8 +148,8 @@ export function HeroCanvas3D({
     container.appendChild(canvasEl);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x030611);
-    scene.fog = new THREE.FogExp2(0x030611, 0.014);
+    scene.background = new THREE.Color(0x11151b);
+    scene.fog = new THREE.FogExp2(0x11151b, 0.014);
 
     const getTargetFraming = (
       mode: HeroFocusMode,
@@ -197,15 +197,15 @@ export function HeroCanvas3D({
     const roomEnv = new RoomEnvironment();
     const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = 1.45;
+    scene.environmentIntensity = 0.88;
     roomEnv.dispose();
     pmremGenerator.dispose();
 
     // High-contrast cinematic lighting rig: deep obsidian lows + balanced cyan/violet illumination
-    const hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x0b122b, 0.88);
+    const hemiLight = new THREE.HemisphereLight(0xb7c9a0, 0x11151b, 0.5);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.95);
+    const keyLight = new THREE.DirectionalLight(0xf1f2e9, 1.25);
     keyLight.position.set(4.5, 8.0, 7.5);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -221,19 +221,19 @@ export function HeroCanvas3D({
     }
     scene.add(keyLight);
 
-    const cyanRimLight = new THREE.PointLight(0x22d3ee, 82, 20, 1.38);
+    const cyanRimLight = new THREE.PointLight(0xc8f169, 28, 18, 1.5);
     cyanRimLight.position.set(-4.8, 3.1, 2.5);
     scene.add(cyanRimLight);
 
-    const violetFillLight = new THREE.PointLight(0x8b5cf6, 74, 21, 1.38);
+    const violetFillLight = new THREE.PointLight(0xa99aff, 22, 18, 1.5);
     violetFillLight.position.set(0.6, 0.4, 4.3);
     scene.add(violetFillLight);
 
-    const backRimLight = new THREE.PointLight(0x38bdf8, 68, 19, 1.38);
+    const backRimLight = new THREE.PointLight(0x8bc9f4, 18, 17, 1.5);
     backRimLight.position.set(-2.5, 3.8, -3.0);
     scene.add(backRimLight);
 
-    const magentaEdgeLight = new THREE.PointLight(0xec4899, 34, 16, 1.45);
+    const magentaEdgeLight = new THREE.PointLight(0xff9279, 9, 14, 1.6);
     magentaEdgeLight.position.set(-4.8, 0.0, 2.2);
     scene.add(magentaEdgeLight);
 
@@ -243,7 +243,7 @@ export function HeroCanvas3D({
 
     if (!isSoftwareGl) {
       RectAreaLightUniformsLib.init();
-      const overheadSoftbox = new THREE.RectAreaLight(0x67e8f9, 3.0, 7.4, 2.4);
+      const overheadSoftbox = new THREE.RectAreaLight(0xd8e6bf, 1.5, 7.4, 2.4);
       overheadSoftbox.position.set(-2.4, 5.4, 1.5);
       overheadSoftbox.lookAt(-2.4, 0.3, 0);
       scene.add(overheadSoftbox);
@@ -255,9 +255,9 @@ export function HeroCanvas3D({
 
       bloomPass = new UnrealBloomPass(
         new THREE.Vector2(Math.max(1, Math.floor(width / 2)), Math.max(1, Math.floor(height / 2))),
-        0.26,
-        0.34,
-        0.92,
+        0.12,
+        0.28,
+        0.96,
       );
       composer.addPass(bloomPass);
 

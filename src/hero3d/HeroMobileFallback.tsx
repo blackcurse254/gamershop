@@ -11,7 +11,7 @@ export function HeroMobileFallback({ focusMode, reason }: HeroMobileFallbackProp
       data-testid="hero-lightweight-fallback"
       data-fallback-reason={reason}
       aria-hidden="true"
-      className="absolute inset-0 overflow-hidden bg-[#05070e]"
+      className="absolute inset-0 overflow-hidden bg-[#11151b]"
     >
       {/* Layered atmospheric radial depth (balanced left for RTL) */}
       <div
@@ -30,7 +30,7 @@ export function HeroMobileFallback({ focusMode, reason }: HeroMobileFallbackProp
       >
         <defs>
           <linearGradient id="gridFadeRtl" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#05070e" stopOpacity="1" />
+            <stop offset="0%" stopColor="#11151b" stopOpacity="1" />
             <stop offset="35%" stopColor="#22d3ee" stopOpacity="0.45" />
             <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.15" />
           </linearGradient>

@@ -504,7 +504,7 @@ export function buildBrandPlaque(
 
   const isBackground = spec.depthLayer === 'background';
   const baseOpacity = isBackground ? 0.9 : 0.98;
-  const baseRimEmissive = isBackground ? 0.82 : spec.depthLayer === 'midground' ? 1.15 : 1.5;
+  const baseRimEmissive = isBackground ? 0.42 : spec.depthLayer === 'midground' ? 0.62 : 0.78;
 
   // 1. Machined titanium-obsidian chamfered housing
   const slabShape = createRoundedSquareShape(1.36, 0.22);
@@ -540,7 +540,7 @@ export function buildBrandPlaque(
 
   // 2. Luminous etched-glass face tile with emissiveMap for razor-sharp, self-lit glyph clarity
   const texture = createBrandBadgeTexture(spec, maxAnisotropy);
-  const baseFaceEmissive = isBackground ? 0.46 : spec.depthLayer === 'midground' ? 0.58 : 0.7;
+  const baseFaceEmissive = isBackground ? 0.22 : spec.depthLayer === 'midground' ? 0.32 : 0.42;
   const faceMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: texture,

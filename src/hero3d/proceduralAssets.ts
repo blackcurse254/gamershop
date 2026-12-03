@@ -171,12 +171,12 @@ export function buildQuantumVaultCore(isSoftwareGl: boolean): QuantumVaultParts 
     roughness: 0.16,
     metalness: 0.84,
     emissive: 0x6d28d9,
-    emissiveIntensity: 1.4,
+    emissiveIntensity: 0.68,
   });
   const cyanEmissiveMat = new THREE.MeshStandardMaterial({
     color: 0x67e8f9,
     emissive: 0x22d3ee,
-    emissiveIntensity: 2.75,
+    emissiveIntensity: 1.15,
     roughness: 0.12,
     metalness: 0.2,
   });
@@ -184,7 +184,7 @@ export function buildQuantumVaultCore(isSoftwareGl: boolean): QuantumVaultParts 
     ? new THREE.MeshStandardMaterial({
         color: 0x0284c7,
         emissive: 0x0369a1,
-        emissiveIntensity: 1.35,
+        emissiveIntensity: 0.68,
         roughness: 0.06,
         metalness: 0.45,
         transparent: true,
@@ -193,7 +193,7 @@ export function buildQuantumVaultCore(isSoftwareGl: boolean): QuantumVaultParts 
     : new THREE.MeshPhysicalMaterial({
         color: 0x06b6d4,
         emissive: 0x0369a1,
-        emissiveIntensity: 1.35,
+        emissiveIntensity: 0.68,
         roughness: 0.04,
         metalness: 0.12,
         transmission: 0.8,
@@ -335,14 +335,14 @@ export function buildCyberGamepad(): THREE.Group {
   const cyanButtonMat = new THREE.MeshStandardMaterial({
     color: 0x22d3ee,
     emissive: 0x06b6d4,
-    emissiveIntensity: 1.5,
+    emissiveIntensity: 0.78,
     roughness: 0.2,
     metalness: 0.15,
   });
   const magentaButtonMat = new THREE.MeshStandardMaterial({
     color: 0xf472b6,
     emissive: 0xd946ef,
-    emissiveIntensity: 1.4,
+    emissiveIntensity: 0.68,
     roughness: 0.2,
     metalness: 0.15,
   });
@@ -474,7 +474,7 @@ export function buildHoloGiftCard(giftCardTexture: THREE.CanvasTexture): THREE.G
   const neonPipeMat = new THREE.MeshStandardMaterial({
     color: 0xc084fc,
     emissive: 0x8b5cf6,
-    emissiveIntensity: 1.45,
+    emissiveIntensity: 0.685,
     roughness: 0.2,
     metalness: 0.2,
   });
@@ -535,7 +535,7 @@ export function buildHollowDataCube(accentHex: number): THREE.Group {
   const coreMat = new THREE.MeshStandardMaterial({
     color: accentHex,
     emissive: accentHex,
-    emissiveIntensity: 1.75,
+    emissiveIntensity: 0.85,
     roughness: 0.15,
     metalness: 0.2,
   });
