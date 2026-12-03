@@ -138,7 +138,7 @@ export function HeroSection({ focusMode, onSelectFocus }: HeroSectionProps) {
           aria-live="polite"
           className="pointer-events-none absolute bottom-20 left-8 z-20 hidden lg:block text-left"
         >
-          <p className="font-display text-xs font-semibold tracking-wide text-lime-300">
+          <p className="font-display text-xs font-semibold tracking-wide text-sky-300">
             {hoveredSpec.name}
           </p>
           <p className="mt-0.5 text-xs text-slate-300">
@@ -167,7 +167,7 @@ export function HeroSection({ focusMode, onSelectFocus }: HeroSectionProps) {
                   'نمایش کلی محصولات دیجیتال فعال شد.',
                 )
               }
-              className="group inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-lime-400 px-7 py-3.5 text-sm font-semibold text-[#171d16] transition-all duration-150 hover:bg-lime-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300 whitespace-nowrap shrink-0 cursor-pointer"
+              className="group inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-sky-400 px-7 py-3.5 text-sm font-semibold text-[#0a1826] transition-all duration-150 hover:bg-sky-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>مشاهده محصولات</span>
               <ArrowLeft
@@ -218,9 +218,9 @@ export function HeroSection({ focusMode, onSelectFocus }: HeroSectionProps) {
                   onClick={() => handleSelectBrand(brand)}
                   aria-pressed={isActive}
                   aria-label={`${brand.persianName} — ${brand.categoryLabel}`}
-                  className={`relative min-h-[36px] py-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-400 cursor-pointer ${
+                  className={`relative min-h-[36px] py-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 cursor-pointer ${
                     isActive
-                      ? 'text-lime-300'
+                      ? 'text-sky-300'
                       : isHovered
                         ? 'text-white'
                         : 'text-slate-400 hover:text-slate-200'
@@ -229,7 +229,7 @@ export function HeroSection({ focusMode, onSelectFocus }: HeroSectionProps) {
                   <span>{brand.persianName}</span>
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-0 bottom-0 h-px bg-lime-400 transition-opacity duration-150 ${
+                    className={`absolute inset-x-0 bottom-0 h-px bg-sky-400 transition-opacity duration-150 ${
                       isActive ? 'opacity-100' : isHovered ? 'opacity-65' : 'opacity-0'
                     }`}
                   />
@@ -241,7 +241,7 @@ export function HeroSection({ focusMode, onSelectFocus }: HeroSectionProps) {
           {statusMessage && (
             <p
               role="status"
-              className="mt-3 text-xs font-medium text-lime-300/95"
+              className="mt-3 text-xs font-medium text-sky-300/95"
             >
               {statusMessage}
             </p>
@@ -260,17 +260,17 @@ export function HeroSection({ focusMode, onSelectFocus }: HeroSectionProps) {
             )
           }
           aria-label="اسکرول به پایین"
-          className="pointer-events-auto group flex flex-col items-center gap-2 text-xs font-medium text-slate-400 transition-colors hover:text-lime-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-400 cursor-pointer"
+          className="pointer-events-auto group flex flex-col items-center gap-2 text-xs font-medium text-slate-400 transition-colors hover:text-sky-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 cursor-pointer"
         >
           <span>مشاهده محصولات</span>
           <span
             aria-hidden="true"
             className="relative h-8 w-px overflow-hidden bg-white/15"
           >
-            <span className="animate-scroll-line absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-lime-400 to-purple-400" />
+            <span className="animate-scroll-line absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-sky-400 to-purple-400" />
           </span>
           <ChevronDown
-            className="h-3.5 w-3.5 text-slate-400 transition-transform duration-150 group-hover:translate-y-0.5 group-hover:text-lime-300"
+            className="h-3.5 w-3.5 text-slate-400 transition-transform duration-150 group-hover:translate-y-0.5 group-hover:text-sky-300"
             aria-hidden="true"
           />
         </button>
